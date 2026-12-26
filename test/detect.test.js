@@ -208,7 +208,7 @@ test('redaction handles several secrets and preserves surrounding text', () => {
 test('the redaction map never carries the secret', () => {
   const { map } = redact('AKIAIOSFODNN7EXAMPLE');
   assert.ok(!JSON.stringify(map).includes('AKIAIOSFODNN7EXAMPLE'));
-  assert.match(map[0].preview, /^AKI\*+PLE$/);
+  assert.match(map[0].preview, /^AKI\u2022+PLE$/);
 });
 
 // ------------------------------------------------------------ policy + misc
@@ -245,7 +245,7 @@ test('summarise counts repeats', () => {
 
 test('mask never returns the input for a realistic secret', () => {
   assert.notEqual(mask('AKIAIOSFODNN7EXAMPLE'), 'AKIAIOSFODNN7EXAMPLE');
-  assert.equal(mask('abc'), '***');
+  assert.equal(mask('abc'), '\u2022\u2022\u2022');
 });
 
 // --------------------------------------------------------------- guarantees

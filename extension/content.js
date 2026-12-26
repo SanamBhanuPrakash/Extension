@@ -210,6 +210,9 @@
   // panel.css is injected by the manifest, but a relative url() inside it
   // would resolve against the host page's origin. The face is declared here
   // instead, against the real extension URL.
+  // panel.css is injected by the manifest, but a relative url() inside it
+  // would resolve against the host page's origin. The face is declared here
+  // instead, against the real extension URL.
   try {
     const face = new FontFace('Inter var', `url(${url('fonts/inter.woff2')})`,
       { weight: '100 900', display: 'block' });
@@ -909,7 +912,7 @@
    * is a decision someone can actually make at speed; the detail below is for
    * whoever wants it.
    */
-  function showPanel({ result, title, onRedact, onProceed, onDismiss, onPseudonymise,
+  function showPanel({ result, title, source, onRedact, onProceed, onDismiss, onPseudonymise,
                        redactLabel, proceedLabel, coverage, plan, destination, sendText,
                        preview }) {
     closePanel();
@@ -971,25 +974,35 @@
     const rest = findings.length - 1;
     let headline;
     if (table) {
-      headline = 'A table of other people\u2019s records is in what you pasted';
+      headline = 'A table of other people\u2019s records';
     } else if (!redactable && advisory) {
       headline = advisory === 1
         ? 'This reads as confidential material'
         : `This reads as confidential material \u2014 ${advisory} signs of it`;
     } else if (!rest) {
-      headline = `${indefinite(leadLabel)} ${leadLabel} is in what you pasted`;
+      headline = `${indefinite(leadLabel)} ${leadLabel}`;
     } else {
-      // "credentials" only when every one of them is; otherwise "things",
-      // because calling an email address a credential is the overstatement
-      // this panel exists to avoid.
-      const kind = dangerous.length === findings.length ? 'credential'
-        : dangerous.length ? 'thing' : 'personal detail';
-      headline = `${indefinite(leadLabel)} ${leadLabel} and ${rest} other `
-        + `${kind}${rest === 1 ? '' : 's'} are in what you pasted`;
+      headline = `${indefinite(leadLabel)} ${leadLabel}, and ${rest} more`;
     }
 
+    /*
+     * A kicker, then the verdict. Two decisions in one change.
+     *
+     * The headline used to end "\u2026 are in what you pasted", which made a
+     * 45-character line in a 410px panel set in a serif, and it broke after
+     * the word "5". Where something came from is a different fact from what
+     * it is, and a line of micro-caps above the headline is where a hundred
+     * years of editorial practice puts it.
+     *
+     * It also puts the source on screen for the first time. "Pasted" and
+     * "About to send" are different situations, and for an attachment this
+     * line is the file's own name \u2014 which the panel could never say before.
+     */
     const head = el('div', 'chhanni-head');
-    head.appendChild(el('h2', null, headline));
+    const headText = el('div', 'chhanni-headtext');
+    if (source) headText.appendChild(el('div', 'chhanni-kicker', source));
+    headText.appendChild(el('h2', null, headline));
+    head.appendChild(headText);
     const close = el('button', 'chhanni-x', '\u00d7');
     close.setAttribute('aria-label', 'Back to editing');
     close.onclick = () => { closePanel(); record('dismissed'); onDismiss?.(); };
@@ -1052,15 +1065,41 @@
     proceedBtn.dataset.action = 'send';
     proceedBtn.onclick = () => { closePanel(); record('sent'); onProceed(); };
 
+    /**
+     * Two buttons, never three.
+     *
+     * Replacing and aliasing are not siblings. One is a variant of the other —
+     * both transform the message and send it, and they differ only in whether
+     * a value becomes a placeholder or a stand-in that the model can still
+     * follow. Offering them as a pair of equal buttons beside "Send as-is"
+     * put three near-identical choices in front of somebody with two seconds,
+     * and the row did not fit a 410px panel without crowding.
+     *
+     * So whichever transform leads is the primary, and the other becomes an
+     * inline choice inside the sentence that explains it. That is where its
+     * reasoning already lives: "only the values change \u2014 use aliases
+     * instead" is one thought, and it was two controls.
+     */
+    let aliasBtn = null;
     if (aliasable) {
-      const aliasBtn = el('button', aliasLeads ? 'chhanni-primary' : 'chhanni-second',
-        aliasLeads ? 'Use aliases and send' : 'Use aliases');
-      aliasBtn.title = 'Replace names, emails, phone numbers and addresses with stable '
-        + 'stand-ins, so the model can still follow who is who.';
-      aliasBtn.dataset.action = 'alias';
-      aliasBtn.onclick = () => { closePanel(); record('redacted'); onPseudonymise(); };
-      if (aliasLeads) actions.append(aliasBtn, redactBtn, proceedBtn);
-      else actions.append(redactBtn, aliasBtn, proceedBtn);
+      aliasBtn = el('button', 'chhanni-swap', aliasLeads ? 'Replace them instead' : 'Use aliases instead');
+      aliasBtn.dataset.action = aliasLeads ? 'redact' : 'alias';
+      aliasBtn.title = aliasLeads
+        ? 'Replace every value with a placeholder, losing who is who.'
+        : 'Replace names, emails, phone numbers and addresses with stable '
+          + 'stand-ins, so the model can still follow who is who.';
+      aliasBtn.onclick = () => {
+        closePanel(); record('redacted');
+        (aliasLeads ? onRedact : onPseudonymise)();
+      };
+    }
+
+    if (aliasLeads) {
+      // The alias is the primary; `redactBtn` becomes the inline alternative.
+      const lead = el('button', 'chhanni-primary', 'Use aliases and send');
+      lead.dataset.action = 'alias';
+      lead.onclick = () => { closePanel(); record('redacted'); onPseudonymise(); };
+      actions.append(lead, proceedBtn);
     } else {
       actions.append(redactBtn, proceedBtn);
     }
@@ -1088,6 +1127,9 @@
     } else {
       promise.textContent = 'Nothing here can be replaced with a placeholder. '
         + 'This is a decision, not a fix.';
+    }
+    if (aliasBtn) {
+      promise.append(document.createTextNode(' '), aliasBtn);
     }
     panel.appendChild(promise);
 
@@ -2038,6 +2080,7 @@
     showPanel({
       result,
       title: headline(result, 'in what you pasted'),
+      source: 'Pasted',
       coverage: scanCoverage(result, 'What you pasted'),
       destination: location.hostname,
       sendText: text,
@@ -2251,6 +2294,7 @@
     showPanel({
       result: merged,
       title,
+      source: dirty.length === 1 ? dirty[0].name : `${dirty.length} attachments`,
       redactLabel: metadataOnly
         ? 'Remove the metadata and attach'
         : `Attach redacted ${dirty.length === 1 && !strippable.length ? 'copy' : 'copies'}`,
@@ -2443,6 +2487,7 @@
     showPanel({
       result,
       title: headline(result, 'about to be sent'),
+      source: 'About to send',
       coverage: scanCoverage(result, 'This message'),
       destination: location.hostname,
       sendText: text,

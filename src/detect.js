@@ -133,11 +133,25 @@ export const DEFAULT_POLICY = {
 };
 
 /** Masked form: enough to recognise your own key, not enough to use it. */
+/**
+ * `\u2022`, not `*`.
+ *
+ * An asterisk sits high in the em box, so a run of them reads as a row of
+ * superscripts floating above the baseline — the look of a 1990s password
+ * field, and the single cheapest tell that nobody looked at the output. A
+ * bullet is centred on the x-height and, in a monospace face, forms an even
+ * run at the same optical weight as the characters it is hiding.
+ *
+ * The same string goes to the panel, the popup history and the CLI, so this
+ * is one change for every surface that shows a masked value.
+ */
+const DOT = '\u2022';
+
 export function mask(value) {
   const s = String(value);
-  if (s.length <= 8) return '*'.repeat(s.length);
+  if (s.length <= 8) return DOT.repeat(s.length);
   const keep = s.length > 24 ? 6 : 3;
-  return `${s.slice(0, keep)}${'*'.repeat(Math.min(12, s.length - keep * 2))}${s.slice(-keep)}`;
+  return `${s.slice(0, keep)}${DOT.repeat(Math.min(12, s.length - keep * 2))}${s.slice(-keep)}`;
 }
 
 /**

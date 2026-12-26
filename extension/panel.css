@@ -5,161 +5,213 @@
  * every selector is prefixed: it must not inherit from the host page and must
  * not leak into it.
  *
- * The surface is real glass — backdrop-filter over whatever the chat app is
- * showing — rather than a flat card. That is not decoration: the panel appears
- * unannounced over someone's work, and a translucent layer reads as something
- * placed *on* the page rather than part of it, which is exactly what it is.
- * Where backdrop-filter is unavailable the @supports fallback goes opaque, so
- * text never lands on an unreadable background.
+ * The surface is solid. An earlier version blurred the page behind it, which
+ * over a dark chat app renders as mud and makes every surface look like the
+ * same translucent slab. An opaque card with one hairline and a layered
+ * shadow reads as an object above the page, which is what it is.
  */
 .chhanni-panel {
-  --c-text: #11151c;
-  --c-muted: #5c6472;
-  --c-faint: #8b93a1;
-  --c-critical: #c4283f;
-  --c-high: #9a5a0c;
-  --c-accent: #b8690f;
-  --c-hairline: rgba(9, 14, 22, .10);
-  --c-inset: rgba(255, 255, 255, .70);
-  --c-glass: rgba(252, 253, 255, .72);
-  --c-sunken: rgba(9, 14, 22, .045);
-  --c-solid: #14181f;
+  /*
+   * Monochrome, and one signal.
+   *
+   * Three things were making this read as decoration rather than as an
+   * instrument: a backdrop blur, which is a 2020 trend that renders as mud
+   * over a dark page; a brass accent, which reads vintage; and a colour for
+   * every state, which leaves nothing for the one state that matters.
+   *
+   * So: a solid surface, a single hairline, and colour reserved entirely for
+   * danger. Everything else is the neutral ramp. When the only coloured thing
+   * on a surface is the credential, the eye has nowhere else to go — which is
+   * the entire job of this panel.
+   */
+  --c-text: #16161a;
+  --c-muted: #6b6b72;
+  --c-faint: #96969e;
+  --c-critical: #d1293d;
+  --c-high: #8a6012;
+  --c-accent: #16161a;
+  --c-hairline: rgba(18, 18, 24, .09);
+  --c-line: rgba(18, 18, 24, .06);
+  --c-surface: #ffffff;
+  --c-sunken: rgba(18, 18, 24, .035);
+  --c-solid: #16161a;
+  --c-onsolid: #ffffff;
+
+  /* Two voices: Inter explains and names, mono is evidence.
+     The mono stack used to end at the generic `monospace`, which on Windows
+     is Courier New — so every masked value and the whole outbound preview
+     rendered in a typewriter face for most of the people who would install
+     this. Cascadia and Consolas ship on every Windows 10 and 11 machine and
+     cost nothing to name. */
+  --c-sans: 'Inter var', ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --c-mono: ui-monospace, SFMono-Regular, 'SF Mono', 'Cascadia Mono', Consolas, Menlo, monospace;
 
   position: fixed; right: 20px; bottom: 20px; z-index: 2147483647;
-  width: min(410px, calc(100vw - 40px));
+  width: min(392px, calc(100vw - 40px));
   box-sizing: border-box;
-  font: 400 13px/1.5 'Inter var', ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font: 400 13px/1.5 var(--c-sans);
   font-feature-settings: 'cv05' 1, 'ss03' 1;
   text-align: left; letter-spacing: normal; color: var(--c-text);
 
-  background: var(--c-glass);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-  backdrop-filter: blur(28px) saturate(180%);
-  border: 0.5px solid var(--c-hairline);
-  border-radius: 18px;
-  /* A column with a ceiling. The old panel had `overflow: hidden` and no
-     max-height, so a long finding list pushed the buttons past the bottom
-     edge and a section heading ended up clipped behind them — the one thing
-     an interruption must never do. Only the findings list scrolls; the
-     headline and the buttons are always on screen. */
+  /* Solid, not glass. A backdrop blur over somebody else's dark page is mud,
+     and it made every surface look like the same translucent slab. A deep
+     opaque card with one hairline and a real shadow reads as an object
+     sitting above the page, which is what it is. */
+  background: var(--c-surface);
+  border: 1px solid var(--c-hairline);
+  border-radius: 14px;
+  /* Four stops rather than two. Contact, near, mid, ambient — this is the
+     whole difference between "has a box-shadow" and "is floating". */
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, .04),
+    0 1px 2px rgba(0, 0, 0, .06),
+    0 8px 16px -6px rgba(0, 0, 0, .10),
+    0 24px 48px -12px rgba(0, 0, 0, .18);
+
   display: flex; flex-direction: column;
   max-height: min(600px, calc(100vh - 40px));
-  /* A hairline of light along the top edge, then two shadows: a tight contact
-     shadow and a wide ambient one. This is what makes it sit above the page. */
-  box-shadow:
-    inset 0 1px 0 var(--c-inset),
-    0 1px 2px rgba(9, 14, 22, .07),
-    0 12px 24px -8px rgba(9, 14, 22, .16),
-    0 32px 64px -16px rgba(9, 14, 22, .22);
   overflow: hidden;
 
   opacity: 0;
-  transform: translateY(10px) scale(.985);
-  transition: opacity .22s cubic-bezier(.32, .72, 0, 1),
-              transform .34s cubic-bezier(.32, .72, 0, 1);
+  transform: translateY(8px) scale(.99);
+  transition: opacity .2s cubic-bezier(.32, .72, 0, 1),
+              transform .32s cubic-bezier(.32, .72, 0, 1);
 }
 .chhanni-panel.chhanni-in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
   .chhanni-panel { transition: none; opacity: 1; transform: none; }
 }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .chhanni-panel { background: #fbfcfe; }
-}
 .chhanni-panel * { box-sizing: border-box; }
 
-/* The headline carries the decision, so it gets the only large type here. */
+/* ── head ─────────────────────────────────────────────────────────────── */
 .chhanni-head {
-  display: flex; align-items: flex-start; gap: 10px;
-  padding: 15px 15px 11px;
+  display: flex; align-items: flex-start; gap: 12px;
+  padding: 16px 16px 13px;
 }
+.chhanni-headtext { flex: 1; min-width: 0; }
+.chhanni-kicker {
+  font: 500 10px/1 var(--c-sans); letter-spacing: .07em; text-transform: uppercase;
+  color: var(--c-faint); margin-bottom: 8px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+/* Tight. Negative tracking at this size is most of what separates a headline
+   that was set from one that was defaulted. */
+/* Explicit resets, not `all: unset`.
+   `all` resets custom properties on the element too, so `var(--c-sans)` in
+   the very next declaration resolved to nothing, the `font` shorthand became
+   invalid, and the reset's own `font-family: inherit` won — the headline
+   silently rendered in the system sans while every screenshot of the panel
+   looked correct, because the harness page sets a font of its own. */
 .chhanni-head h2 {
-  all: unset; display: block; flex: 1; min-width: 0;
-  font: 600 15px/1.35 inherit; letter-spacing: -0.012em;
-  color: var(--c-text); text-wrap: balance;
+  display: block; margin: 0; padding: 0; border: 0;
+  font-family: var(--c-sans);
+  font-size: 15px; font-weight: 590; line-height: 1.35;
+  letter-spacing: -.021em; color: var(--c-text); text-wrap: balance;
 }
 .chhanni-x {
-  all: unset; cursor: pointer; flex: none; margin: -3px -3px 0 0;
-  width: 24px; height: 24px; border-radius: 7px; text-align: center;
-  font: 400 16px/24px inherit; color: var(--c-faint);
+  all: unset; cursor: pointer; flex: none; margin: -2px -4px 0 0;
+  width: 22px; height: 22px; border-radius: 6px; text-align: center;
+  font-family: var(--c-sans); font-size: 15px; line-height: 22px; color: var(--c-faint);
   transition: color .15s ease, background .15s ease;
 }
 .chhanni-x:hover { color: var(--c-text); background: var(--c-sunken); }
 .chhanni-x:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 1px; }
 
-/* The findings. This is the one region allowed to scroll, so a long list can
-   never push the buttons off the bottom of the panel — which is what the old
-   layout did, clipping a heading behind them. */
+/* ── findings ─────────────────────────────────────────────────────────── */
+/* The only region allowed to scroll, so the buttons are always on screen. */
 .chhanni-found {
-  list-style: none; margin: 0; padding: 0 15px;
+  list-style: none; margin: 0; padding: 0;
   flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  border-top: 1px solid var(--c-line);
 }
-.chhanni-found::-webkit-scrollbar { width: 8px; }
+.chhanni-found::-webkit-scrollbar { width: 10px; }
 .chhanni-found::-webkit-scrollbar-thumb {
-  background: rgba(9,14,22,.16); border-radius: 4px;
-  border: 2px solid transparent; background-clip: content-box;
+  background: var(--c-hairline); border-radius: 5px;
+  border: 3px solid transparent; background-clip: content-box;
 }
-.chhanni-found > li { padding: 5px 0; }
-.chhanni-found > li + li { border-top: 0.5px solid var(--c-hairline); }
-.chhanni-row { display: flex; align-items: baseline; gap: 10px; }
-.chhanni-label { font-weight: 540; flex: 1 1 auto; min-width: 0; }
-.chhanni-ctx .chhanni-label { font-weight: 480; color: var(--c-muted); }
-.chhanni-count { font-style: normal; font-size: 11px; color: var(--c-faint); margin-left: 5px; }
+/* A scroll edge, so a cut row reads as "more below" rather than as a bug.
+   Sticky inside the scroller, so it rides the bottom of the visible area and
+   costs nothing when the list fits. */
+.chhanni-found::after {
+  content: ''; display: block; position: sticky; bottom: 0;
+  height: 28px; margin-top: -28px; pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--c-surface));
+}
+.chhanni-found > li { padding: 11px 16px; }
+.chhanni-found > li + li { border-top: 1px solid var(--c-line); }
+.chhanni-row { display: flex; align-items: baseline; gap: 12px; }
+.chhanni-label {
+  font: 450 13px/1.45 var(--c-sans); letter-spacing: -.008em;
+  flex: 1 1 auto; min-width: 0; color: var(--c-text);
+}
+.chhanni-ctx .chhanni-label { color: var(--c-muted); }
+.chhanni-count { font-style: normal; font-size: 11px; color: var(--c-faint); margin-left: 6px; }
+/* No pill. A grey box around every value put a border on each row of a list
+   that already had rows, and turned evidence into furniture. */
+/* The value yields to the label, never the other way round.
+   Without a ceiling, "Database URL with password" wrapped to two lines so
+   that a masked string could keep its full width — the name of the thing
+   losing room to the evidence for it. */
 .chhanni-row code {
-  flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+  flex: 0 1 auto; min-width: 0; max-width: 46%;
+  overflow: hidden; text-overflow: ellipsis;
   white-space: nowrap; direction: rtl; text-align: right;
-  font: 400 11px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
-  color: var(--c-muted); background: var(--c-sunken);
-  border-radius: 5px; padding: 1.5px 5px;
+  font: 400 11.5px/1.45 var(--c-mono); letter-spacing: -.01em;
+  color: var(--c-faint);
 }
-
-/* The sentence that makes somebody trust this: "IAM key for AWS account
-   5810-3995-4779, decoded offline from the key itself". It used to be the
-   smallest type on the panel, under two blocks of hedging. */
 .chhanni-note {
-  margin: 3px 0 0; font-size: 11.5px; line-height: 1.45; color: var(--c-muted);
+  margin: 4px 0 0; font: 400 12px/1.5 var(--c-sans);
+  color: var(--c-muted); max-width: 46ch;
 }
-.chhanni-more { font-size: 11.5px; color: var(--c-faint); padding-top: 7px; }
+.chhanni-more {
+  font: 400 12px/1.5 var(--c-sans); color: var(--c-faint);
+  padding: 11px 16px; border-top: 1px solid var(--c-line);
+}
 
-.chhanni-actions { display: flex; gap: 8px; padding: 12px 15px 0; }
+/* ── actions ──────────────────────────────────────────────────────────── */
+.chhanni-actions {
+  display: flex; gap: 8px; padding: 14px 16px 0;
+  border-top: 1px solid var(--c-line); margin-top: -1px;
+}
 .chhanni-actions button {
   all: unset; cursor: pointer; text-align: center;
-  font: 510 13px/1 inherit; border-radius: 10px; padding: 10px 14px;
-  border: 0.5px solid transparent;
-  transition: transform .12s cubic-bezier(.32,.72,0,1), background .15s ease, box-shadow .15s ease;
+  font-family: var(--c-sans); font-size: 13px; font-weight: 500; line-height: 1;
+  letter-spacing: -.008em;
+  border-radius: 9px; padding: 10px 16px;
+  border: 1px solid transparent;
+  transition: transform .1s cubic-bezier(.32,.72,0,1), background .14s ease,
+              border-color .14s ease, opacity .14s ease;
 }
-.chhanni-actions button:active { transform: scale(.975); }
-.chhanni-actions button.chhanni-primary {
-  background: var(--c-solid); color: #fff; flex: 1;
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 1px 2px rgba(9,14,22,.22);
-}
-.chhanni-actions button.chhanni-primary:hover { background: #262c36; }
+.chhanni-actions button:active { transform: scale(.98); }
 .chhanni-actions button:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+/* One solid button. Its weight is the whole hierarchy, so nothing else needs
+   a fill and nothing else gets one. */
+.chhanni-actions button.chhanni-primary {
+  background: var(--c-solid); color: var(--c-onsolid); flex: 1 1 auto;
+}
+.chhanni-actions button.chhanni-primary:hover { opacity: .88; }
 .chhanni-actions button.chhanni-ghost {
-  color: var(--c-muted); border-color: var(--c-hairline);
-  background: rgba(255,255,255,.45);
+  color: var(--c-muted); border-color: var(--c-hairline); background: transparent;
 }
-.chhanni-actions button.chhanni-ghost:hover { color: var(--c-text); background: rgba(255,255,255,.8); }
-
-.chhanni-hint { padding: 10px 15px 0; font-size: 11px; color: var(--c-faint); }
-.chhanni-hint kbd {
-  font: 510 10px/1 ui-monospace, Menlo, monospace;
-  border: 0.5px solid var(--c-hairline); border-bottom-width: 1.5px;
-  background: rgba(255,255,255,.6);
-  border-radius: 5px; padding: 2.5px 5px; color: var(--c-muted);
-}
-.chhanni-foot {
-  margin-top: 12px; padding: 10px 15px;
-  background: var(--c-sunken); border-top: 0.5px solid var(--c-hairline);
-  font-size: 11px; color: var(--c-muted);
-}
+.chhanni-actions button.chhanni-ghost:hover { color: var(--c-text); background: var(--c-sunken); }
 
 /* The whole argument for the product, in one line under the button. Every
    other tool in this category blocks and leaves you to rewrite the message
    yourself; the reason somebody keeps this one installed is that the task
    still works afterwards. It was nowhere in the interface. */
+/* The alternative transform, inside the sentence that explains it. Brass,
+   because it is the instrument offering a choice rather than a warning. */
+.chhanni-swap {
+  all: unset; cursor: pointer; font-family: var(--c-sans); color: var(--c-text);
+  text-decoration: underline; text-underline-offset: 2px;
+  text-decoration-color: var(--c-hairline);
+  transition: text-decoration-color .15s ease;
+}
+.chhanni-swap:hover { text-decoration-color: currentColor; }
+.chhanni-swap:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; border-radius: 2px; }
 .chhanni-promise {
-  margin: 8px 0 0; padding: 0 15px;
-  font-size: 11.5px; line-height: 1.45; color: var(--c-muted); text-wrap: pretty;
+  margin: 10px 0 0; padding: 0 16px;
+  font: 400 12px/1.5 var(--c-sans); color: var(--c-muted); text-wrap: pretty;
 }
 
 /* Everything that answers a real question but is not the question being asked
@@ -190,40 +242,42 @@
   font-size: 11.5px; line-height: 1.5; color: var(--c-muted); padding: 1.5px 0;
 }
 
+/* ── tail ─────────────────────────────────────────────────────────────── */
+.chhanni-hint {
+  padding: 12px 16px 14px;
+  font: 400 11px/1 var(--c-sans); color: var(--c-faint);
+}
+.chhanni-hint kbd {
+  font: 450 10px/1 var(--c-mono);
+  border: 1px solid var(--c-hairline); border-radius: 4px;
+  padding: 3px 5px; color: var(--c-muted); background: transparent;
+}
+.chhanni-foot {
+  padding: 11px 16px; border-top: 1px solid var(--c-line);
+  font: 400 11px/1.45 var(--c-sans); color: var(--c-faint);
+}
+
 @media (prefers-color-scheme: dark) {
   .chhanni-panel {
-    --c-text: #eef1f6;
-    --c-muted: #a2abb9;
-    --c-faint: #737c8a;
-    --c-critical: #ff7b82;
-    --c-high: #f0b054;
-    --c-accent: #f2a33c;
-    --c-hairline: rgba(255, 255, 255, .10);
-    --c-inset: rgba(255, 255, 255, .10);
-    --c-glass: rgba(26, 30, 38, .74);
-    --c-sunken: rgba(255, 255, 255, .055);
-    --c-solid: #f2f4f8;
+    --c-text: #ededef;
+    --c-muted: #8b8b93;
+    --c-faint: #5f5f67;
+    --c-critical: #ff6369;
+    --c-high: #d8a257;
+    --c-accent: #ededef;
+    --c-hairline: rgba(255, 255, 255, .095);
+    --c-line: rgba(255, 255, 255, .055);
+    --c-surface: #0c0c0e;
+    --c-sunken: rgba(255, 255, 255, .035);
+    --c-solid: #ededef;
+    --c-onsolid: #0c0c0e;
     box-shadow:
       inset 0 1px 0 var(--c-inset),
       0 1px 2px rgba(0, 0, 0, .35),
       0 16px 32px -10px rgba(0, 0, 0, .5),
       0 40px 72px -20px rgba(0, 0, 0, .55);
   }
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .chhanni-panel { background: #1a1e26; }
-  }
-  .chhanni-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,.18); background-clip: content-box; }
-  .chhanni-band-severe   { --c-score-bg: rgba(255,123,130,.15); --c-score-ring: rgba(255,123,130,.32); }
-  .chhanni-band-elevated { --c-score-bg: rgba(240,176,84,.15);  --c-score-ring: rgba(240,176,84,.32); }
-  .chhanni-band-low      { --c-score-bg: rgba(255,255,255,.07); --c-score-ring: rgba(255,255,255,.14); }
-  .chhanni-band-minimal  { --c-score-bg: rgba(108,192,139,.15); --c-score-fg: #6cc08b; --c-score-ring: rgba(108,192,139,.32); }
-  .chhanni-actions button.chhanni-primary { color: #11151c; box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 1px 2px rgba(0,0,0,.4); }
-  .chhanni-actions button.chhanni-primary:hover { background: #fff; }
-  .chhanni-actions button.chhanni-ghost { background: rgba(255,255,255,.05); }
-  .chhanni-actions button.chhanni-ghost:hover { background: rgba(255,255,255,.1); }
-  .chhanni-hint kbd { background: rgba(255,255,255,.06); }
-}
-
+  
 /* The response notice: quieter than the panel, because the text has already
    arrived and there is nothing left to block — only something to know. */
 .chhanni-notice {
@@ -234,8 +288,6 @@
   font: 400 12.5px/1.5 'Inter var', ui-sans-serif, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: #11151c;
   background: rgba(252, 253, 255, .80);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
   border: 0.5px solid rgba(9, 14, 22, .10);
   border-radius: 14px;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 8px 24px -8px rgba(9,14,22,.2);
@@ -290,8 +342,6 @@
   font: 450 12.5px/1.4 'Inter var', ui-sans-serif, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: #11151c;
   background: rgba(252, 253, 255, .80);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
   border: 0.5px solid rgba(9, 14, 22, .10);
   border-radius: 999px;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 6px 18px -8px rgba(9,14,22,.22);
@@ -302,9 +352,6 @@
 .chhanni-clean.chhanni-in { opacity: 1; transform: none; }
 .chhanni-clean-tick { color: #1a7f4b; font-size: 12px; line-height: 1; }
 .chhanni-clean-partial .chhanni-clean-tick { color: #b8690f; }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .chhanni-clean { background: #fcfdff; }
-}
 @media (prefers-color-scheme: dark) {
   .chhanni-clean {
     color: #eef1f6; background: rgba(26, 30, 38, .82);
@@ -313,11 +360,7 @@
   }
   .chhanni-clean-tick { color: #5ed69b; }
   .chhanni-clean-partial .chhanni-clean-tick { color: #f0b054; }
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .chhanni-clean { background: #1a1e26; }
-  }
-}
-@media (prefers-reduced-motion: reduce) {
+  @media (prefers-reduced-motion: reduce) {
   .chhanni-clean { transition: none; }
 }
 @media (forced-colors: active) {
@@ -345,8 +388,6 @@
   font: 400 12.5px/1.55 'Inter var', ui-sans-serif, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: #11151c;
   background: rgba(252, 253, 255, .86);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  backdrop-filter: blur(24px) saturate(180%);
   border: 0.5px solid rgba(9, 14, 22, .10);
   border-radius: 16px;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 10px 28px -10px rgba(9,14,22,.24);
@@ -373,9 +414,6 @@
 .chhanni-selftest-wait { color: #5b6472; font-weight: 400; }
 .chhanni-selftest-ok { color: #1a7f4b; }
 .chhanni-selftest-bad { color: #b4232a; }
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .chhanni-selftest { background: #fcfdff; }
-}
 @media (prefers-color-scheme: dark) {
   .chhanni-selftest {
     color: #eef1f6; background: rgba(26, 30, 38, .86);
@@ -388,11 +426,7 @@
   .chhanni-selftest-wait { color: #9aa4b2; }
   .chhanni-selftest-ok { color: #5ed69b; }
   .chhanni-selftest-bad { color: #ff8a8f; }
-  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .chhanni-selftest { background: #1a1e26; }
-  }
-}
-@media (forced-colors: active) {
+  @media (forced-colors: active) {
   .chhanni-selftest { border: 1px solid CanvasText; background: Canvas; color: CanvasText; forced-color-adjust: none; }
   .chhanni-selftest-copy { border: 1px solid ButtonText; }
 }

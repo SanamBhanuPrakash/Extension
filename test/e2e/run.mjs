@@ -1137,6 +1137,35 @@ async function onExtensionPage(ctx, fn, arg) {
   return out;
 }
 
+await test('the panel\u2019s own typeface loads inside a real page', 'app-textarea.html', async (p, t) => {
+  // panel.css is injected into somebody else's document, so a relative
+  // `url()` in an @font-face would resolve against *their* origin. The face
+  // is declared from content.js against chrome.runtime.getURL instead.
+  //
+  // Asserted in a browser because it cannot be seen anywhere else: the render
+  // harness links the stylesheet from its own origin, so the type looks right
+  // there whether or not this works. A silent fall back to the system sans on
+  // every real page, correct in every screenshot, is the shape of bug that
+  // ships.
+  await paste(p, `the key is ${KEY}`);
+  t.ok(await panelUp(p), 'no panel to measure the type on');
+
+  // `FontFace.family` comes back quoted — "Inter var", not Inter var — so the
+  // quotes come off before comparing. The first version of this assertion did
+  // not, and failed against a font that had loaded perfectly.
+  const loaded = await p.evaluate(async () => {
+    await document.fonts.ready;
+    return [...document.fonts].map((f) => `${f.family.replace(/^["']|["']$/g, '')}:${f.status}`);
+  });
+  t.ok(loaded.includes('Inter var:loaded'), `Inter did not load: ${JSON.stringify(loaded)}`);
+
+  const family = await p.evaluate(() => {
+    const h = document.querySelector('.chhanni-panel h2');
+    return h ? getComputedStyle(h).fontFamily : '';
+  });
+  t.ok(/Inter/.test(family), `the headline is not set in the bundled face: ${family}`);
+});
+
 await test('an allowlist entry never reaches storage.sync', 'app-textarea.html', async (p, t, ctx) => {
   const secretish = 'acme-project-thunderbird';
   const areas = await onExtensionPage(ctx, async (value) => {
