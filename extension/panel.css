@@ -37,6 +37,13 @@
   backdrop-filter: blur(28px) saturate(180%);
   border: 0.5px solid var(--c-hairline);
   border-radius: 18px;
+  /* A column with a ceiling. The old panel had `overflow: hidden` and no
+     max-height, so a long finding list pushed the buttons past the bottom
+     edge and a section heading ended up clipped behind them — the one thing
+     an interruption must never do. Only the findings list scrolls; the
+     headline and the buttons are always on screen. */
+  display: flex; flex-direction: column;
+  max-height: min(600px, calc(100vh - 40px));
   /* A hairline of light along the top edge, then two shadows: a tight contact
      shadow and a wide ambient one. This is what makes it sit above the page. */
   box-shadow:
@@ -60,155 +67,58 @@
 }
 .chhanni-panel * { box-sizing: border-box; }
 
+/* The headline carries the decision, so it gets the only large type here. */
 .chhanni-head {
-  display: flex; align-items: flex-start; gap: 13px;
-  padding: 15px 15px 14px;
-  border-bottom: 0.5px solid var(--c-hairline);
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 15px 15px 11px;
 }
-/* The score. Sized so it is the first thing read, and the only thing that has
-   to be read. */
-.chhanni-gauge {
-  flex: none; display: flex; align-items: baseline; gap: 1px;
-  padding: 5px 10px 6px; border-radius: 12px;
-  background: var(--c-score-bg); color: var(--c-score-fg);
-  box-shadow: inset 0 0 0 0.5px var(--c-score-ring);
+.chhanni-head h2 {
+  all: unset; display: block; flex: 1; min-width: 0;
+  font: 600 15px/1.35 inherit; letter-spacing: -0.012em;
+  color: var(--c-text); text-wrap: balance;
 }
-.chhanni-gauge b {
-  font-weight: 620; font-size: 21px; line-height: 1;
-  letter-spacing: -.03em; font-variant-numeric: tabular-nums;
-}
-.chhanni-gauge span { font-size: 10px; opacity: .62; font-weight: 510; }
-.chhanni-headtext { flex: 1; min-width: 0; padding-top: 1px; }
-.chhanni-headtext strong {
-  display: block; font-weight: 590; font-size: 13.5px;
-  letter-spacing: -.01em; line-height: 1.35;
-}
-.chhanni-headtext p { margin: 2px 0 0; font-size: 11.5px; color: var(--c-muted); }
-
-/* Band colours: the score's own tint, not the panel's. */
-.chhanni-band-severe   { --c-score-bg: rgba(196,40,63,.13);  --c-score-fg: var(--c-critical); --c-score-ring: rgba(196,40,63,.28); }
-.chhanni-band-elevated { --c-score-bg: rgba(184,105,15,.14); --c-score-fg: var(--c-high);     --c-score-ring: rgba(184,105,15,.30); }
-.chhanni-band-low      { --c-score-bg: rgba(9,14,22,.055);   --c-score-fg: var(--c-muted);    --c-score-ring: rgba(9,14,22,.14); }
-.chhanni-band-minimal  { --c-score-bg: rgba(31,122,77,.13);  --c-score-fg: #1f7a4d;           --c-score-ring: rgba(31,122,77,.28); }
 .chhanni-x {
-  all: unset; cursor: pointer; color: var(--c-faint);
-  font-size: 17px; line-height: 1; padding: 3px 5px; border-radius: 6px;
-  transition: background .15s ease, color .15s ease;
+  all: unset; cursor: pointer; flex: none; margin: -3px -3px 0 0;
+  width: 24px; height: 24px; border-radius: 7px; text-align: center;
+  font: 400 16px/24px inherit; color: var(--c-faint);
+  transition: color .15s ease, background .15s ease;
 }
 .chhanni-x:hover { color: var(--c-text); background: var(--c-sunken); }
+.chhanni-x:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 1px; }
 
-.chhanni-body {
-  max-height: 320px; overflow-y: auto; padding: 3px 15px 14px;
-  /* Fades the last few pixels so a group heading never dangles at the cut
-     with its contents invisible below. */
-  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent 100%);
+/* The findings. This is the one region allowed to scroll, so a long list can
+   never push the buttons off the bottom of the panel — which is what the old
+   layout did, clipping a heading behind them. */
+.chhanni-found {
+  list-style: none; margin: 0; padding: 0 15px;
+  flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
 }
-.chhanni-body::-webkit-scrollbar { width: 8px; }
-.chhanni-body::-webkit-scrollbar-thumb { background: rgba(9,14,22,.16); border-radius: 4px; border: 2px solid transparent; background-clip: content-box; }
-/* Bulk disclosure gets its own block above the findings, because the number of
-   records is the story and the individual values are not. */
-.chhanni-bulk {
-  margin-top: 11px; padding: 10px 12px; border-radius: 11px;
-  background: var(--c-sunken); border: 0.5px solid var(--c-hairline);
+.chhanni-found::-webkit-scrollbar { width: 8px; }
+.chhanni-found::-webkit-scrollbar-thumb {
+  background: rgba(9,14,22,.16); border-radius: 4px;
+  border: 2px solid transparent; background-clip: content-box;
 }
-.chhanni-bulk h3 {
-  margin: 0 0 4px; font: 590 10px/1.4 inherit;
-  text-transform: uppercase; letter-spacing: .075em; color: var(--c-faint);
-}
-.chhanni-bulk p { margin: 0; font-size: 12px; line-height: 1.5; }
-
-/* Under the headline, so a heuristic is not read as a measurement. */
-.chhanni-scorenote {
-  display: block; font-size: 10.5px; line-height: 1.4;
-  color: var(--c-faint); margin-top: 3px;
-}
-/* An advisory finding is context, not a value. It cannot be redacted, and
-   mixing it in with things that can is the confusion 15.4 is about. */
-.chhanni-tag {
-  font-style: normal; font-size: 9px; font-weight: 590; line-height: 1;
-  text-transform: uppercase; letter-spacing: .06em;
-  margin-left: 6px; padding: 2.5px 5px; border-radius: 4px; vertical-align: 1px;
-  color: var(--c-faint); background: var(--c-sunken); border: 0.5px solid var(--c-hairline);
-}
-.chhanni-regnote {
-  margin: 7px 0 0; font-size: 10.5px; line-height: 1.45; color: var(--c-faint);
-}
-
-.chhanni-regimes { padding-top: 12px; }
-.chhanni-regimes h3 {
-  margin: 0 0 6px; font: 590 10px/1.4 inherit;
-  text-transform: uppercase; letter-spacing: .075em; color: var(--c-faint);
-}
-.chhanni-chips { display: flex; flex-wrap: wrap; gap: 5px; }
-.chhanni-chip {
-  font-size: 10.5px; font-weight: 510; line-height: 1;
-  padding: 4px 8px; border-radius: 20px;
-  color: var(--c-muted); background: var(--c-sunken);
-  border: 0.5px solid var(--c-hairline);
-}
-
-.chhanni-count {
-  font-style: normal; font-size: 10.5px; font-weight: 510;
-  margin-left: 5px; padding: 1px 5px; border-radius: 5px;
-  background: var(--c-sunken); color: var(--c-muted);
-  font-variant-numeric: tabular-nums;
-}
-/* An advisory finding quotes the text; there is no secret to mask. */
-.chhanni-quote {
-  font-style: italic; max-width: 52% !important;
-  font-family: inherit !important; font-size: 11.5px !important;
-}
-
-.chhanni-group { padding-top: 11px; }
-.chhanni-group h3 {
-  margin: 0 0 6px; font: 590 10px/1.4 inherit;
-  text-transform: uppercase; letter-spacing: .075em; color: var(--c-faint);
-}
-.chhanni-group ul { list-style: none; margin: 0; padding: 0; }
-.chhanni-group li { padding: 3px 0; }
-.chhanni-row { display: flex; align-items: baseline; gap: 8px; }
-.chhanni-label { font-weight: 510; flex: none; }
-.chhanni-sev-critical .chhanni-label { color: var(--c-critical); }
-.chhanni-sev-high .chhanni-label { color: var(--c-high); }
+.chhanni-found > li { padding: 5px 0; }
+.chhanni-found > li + li { border-top: 0.5px solid var(--c-hairline); }
+.chhanni-row { display: flex; align-items: baseline; gap: 10px; }
+.chhanni-label { font-weight: 540; flex: 1 1 auto; min-width: 0; }
+.chhanni-ctx .chhanni-label { font-weight: 480; color: var(--c-muted); }
+.chhanni-count { font-style: normal; font-size: 11px; color: var(--c-faint); margin-left: 5px; }
 .chhanni-row code {
-  font: 11px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; direction: rtl; text-align: right;
+  font: 400 11px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
   color: var(--c-muted); background: var(--c-sunken);
-  border-radius: 5px; padding: 2px 6px; margin-left: auto;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 48%;
-}
-.chhanni-group em { display: block; font-style: normal; color: var(--c-muted); font-size: 11.5px; margin-top: 2px; }
-.chhanni-terse, .chhanni-more { margin: 0; color: var(--c-muted); font-size: 12px; }
-.chhanni-also {
-  padding: 10px 15px 0; font-size: 11.5px; color: var(--c-muted);
-  border-top: 0.5px solid var(--c-hairline); margin-top: 9px;
+  border-radius: 5px; padding: 1.5px 5px;
 }
 
-/* Coverage. The one block in this panel whose job is to say what Chhanni did
-   NOT do — an unreadable screenshot must not look like a clean one. It sits
-   outside the scrolling body so it cannot be missed. */
-.chhanni-coverage {
-  padding: 10px 15px 0; margin-top: 9px;
-  border-top: 0.5px solid var(--c-hairline);
+/* The sentence that makes somebody trust this: "IAM key for AWS account
+   5810-3995-4779, decoded offline from the key itself". It used to be the
+   smallest type on the panel, under two blocks of hedging. */
+.chhanni-note {
+  margin: 3px 0 0; font-size: 11.5px; line-height: 1.45; color: var(--c-muted);
 }
-.chhanni-coverage h3 {
-  margin: 0 0 5px; font: 590 10px/1.4 inherit;
-  text-transform: uppercase; letter-spacing: .075em; color: var(--c-faint);
-}
-.chhanni-coverage ul, .chhanni-plan ul { list-style: none; margin: 0; padding: 0; }
-.chhanni-coverage li {
-  font-size: 11.5px; line-height: 1.45; color: var(--c-muted);
-  padding: 2px 0 2px 11px; position: relative;
-}
-.chhanni-coverage li::before {
-  content: ''; position: absolute; left: 0; top: 7.5px;
-  width: 4px; height: 4px; border-radius: 50%; background: var(--c-high);
-}
-/* What the button is about to do to each file, directly under the button. */
-.chhanni-plan { padding: 7px 15px 0; }
-.chhanni-plan li {
-  font-size: 11px; line-height: 1.45; color: var(--c-faint); padding: 1px 0;
-}
+.chhanni-more { font-size: 11.5px; color: var(--c-faint); padding-top: 7px; }
 
 .chhanni-actions { display: flex; gap: 8px; padding: 12px 15px 0; }
 .chhanni-actions button {
@@ -241,6 +151,43 @@
   margin-top: 12px; padding: 10px 15px;
   background: var(--c-sunken); border-top: 0.5px solid var(--c-hairline);
   font-size: 11px; color: var(--c-muted);
+}
+
+/* The whole argument for the product, in one line under the button. Every
+   other tool in this category blocks and leaves you to rewrite the message
+   yourself; the reason somebody keeps this one installed is that the task
+   still works afterwards. It was nowhere in the interface. */
+.chhanni-promise {
+  margin: 8px 0 0; padding: 0 15px;
+  font-size: 11.5px; line-height: 1.45; color: var(--c-muted); text-wrap: pretty;
+}
+
+/* Everything that answers a real question but is not the question being asked
+   in the two seconds before Enter: what the provider receives, what could not
+   be read, what happens to each file. Folded, never dropped. */
+.chhanni-detail { border-top: 0.5px solid var(--c-hairline); margin-top: 11px; }
+.chhanni-detail + .chhanni-detail { margin-top: 0; }
+.chhanni-detail > summary {
+  cursor: pointer; list-style: none; padding: 9px 15px;
+  font-size: 11.5px; font-weight: 510; color: var(--c-muted);
+  display: flex; align-items: center; gap: 6px;
+  transition: color .15s ease, background .15s ease;
+}
+.chhanni-detail > summary::-webkit-details-marker { display: none; }
+.chhanni-detail > summary::before {
+  content: ''; flex: none; width: 5px; height: 5px;
+  border-right: 1.2px solid currentColor; border-bottom: 1.2px solid currentColor;
+  transform: rotate(-45deg) translate(-1px, -1px);
+  transition: transform .18s cubic-bezier(.32,.72,0,1);
+}
+.chhanni-detail[open] > summary::before { transform: rotate(45deg) translate(-1px, -1px); }
+.chhanni-detail > summary:hover { color: var(--c-text); background: var(--c-sunken); }
+.chhanni-detail > summary:focus-visible { outline: 2px solid var(--c-accent); outline-offset: -2px; }
+.chhanni-detail > :not(summary) { padding: 0 15px 11px; margin: 0; }
+.chhanni-sub { font-size: 11.5px; line-height: 1.5; color: var(--c-muted); }
+.chhanni-plain { list-style: none; }
+.chhanni-plain li {
+  font-size: 11.5px; line-height: 1.5; color: var(--c-muted); padding: 1.5px 0;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -328,21 +275,6 @@
 .chhanni-panel .chhanni-second:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
 
 /* ── what the model will receive ────────────────────────────────────────── */
-.chhanni-panel .chhanni-receive { padding: 10px 18px 12px; margin-top: 2px; border-top: 0.5px solid var(--c-hairline); }
-.chhanni-panel .chhanni-receive h3 {
-  margin: 0 0 5px; font-size: 10.5px; font-weight: 600; text-transform: uppercase;
-  letter-spacing: 0.07em; color: var(--c-faint);
-}
-.chhanni-panel .chhanni-receive ul { margin: 0; padding: 0; list-style: none; }
-.chhanni-panel .chhanni-receive li {
-  font-size: 12px; line-height: 1.55; color: var(--c-muted); padding-left: 13px; position: relative;
-}
-.chhanni-panel .chhanni-receive li::before {
-  content: ''; position: absolute; left: 3px; top: 8px;
-  width: 3px; height: 3px; border-radius: 50%; background: var(--c-faint);
-}
-.chhanni-panel .chhanni-receive .chhanni-receive-gap { color: var(--c-high); }
-.chhanni-panel .chhanni-receive .chhanni-receive-gap::before { background: var(--c-high); }
 
 /* ── the clean state ────────────────────────────────────────────────────── */
 /*

@@ -991,10 +991,17 @@ await test('for personal data the alias offer leads, not redaction', 'app-textar
 await test('for a credential redaction leads, not aliases', 'app-textarea.html', async (p, t) => {
   await paste(p, `the key is ${KEY} and the account is live`);
   t.ok(await panelUp(p), 'a credential raised no panel');
-  const primary = await p.evaluate(() =>
-    document.querySelector('.chhanni-panel .chhanni-primary')?.innerText || '');
-  t.ok(/redact/i.test(primary), `the primary action was ${JSON.stringify(primary)}`);
-  t.ok(!/alias/i.test(primary), 'an API key was offered an alias, which does not exist');
+  // Asserted on the action, not on the label. The first version matched
+  // /redact/i against the button text, so renaming "Redact 1 and continue" to
+  // "Replace 1 and send" failed a test whose subject is which action leads —
+  // copy and intent are different things and only one of them is the claim.
+  const primary = await p.evaluate(() => {
+    const b = document.querySelector('.chhanni-panel .chhanni-primary');
+    return b ? { action: b.dataset.action, text: b.innerText } : null;
+  });
+  t.ok(primary, 'the panel had no primary action at all');
+  t.equal(primary.action, 'redact', `the primary action was ${JSON.stringify(primary)}`);
+  t.ok(!/alias/i.test(primary.text), 'an API key was offered an alias, which does not exist');
 });
 
 await test('aliases preserve the task and remove the identity', 'app-textarea.html', async (p, t) => {

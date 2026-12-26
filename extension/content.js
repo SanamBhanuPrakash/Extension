@@ -920,221 +920,144 @@
     panel.setAttribute('role', 'alertdialog');
     panel.setAttribute('aria-live', 'assertive');
 
-    // ── score header ────────────────────────────────────────────────
+    const tierOf = (f) => (tierOfId ? tierOfId(f.ruleId) : 'dangerous');
+    const real = findings.filter((f) => !f.advisory);
+    const redactable = real.length;
+    const advisory = findings.length - redactable;
+    const dangerous = real.filter((f) => tierOf(f) === 'dangerous');
+
+    // ── the headline ────────────────────────────────────────────────
+    //
+    // This replaces a 0-100 score. The score was a ranking rendered as a
+    // measurement: two digits, a denominator and a sentence underneath
+    // explaining that it was not really a number — which is the tell. Nobody
+    // could act on 97, and anybody could act on "an AWS access key".
+    //
+    // So the headline names the single worst thing and counts the rest. It is
+    // the only line most people will read, so it has to carry the decision by
+    // itself.
+    const lead = dangerous[0] || real[0] || findings[0];
+    const leadLabel = lead ? (lead.label || 'Something sensitive') : '';
+
+    /**
+     * "a" or "an", by sound rather than by letter.
+     *
+     * An acronym takes the article of its first letter's *name*: "an AWS key"
+     * because the letter A is said "ay"; "an IFSC code", "an SSN", "an MSA".
+     * A word takes the ordinary vowel rule.
+     */
+    const indefinite = (label) => {
+      const first = label.split(' ')[0];
+      if (first.length > 1 && first === first.toUpperCase()) {
+        return /^[AEFHILMNORSX]/.test(first) ? 'An' : 'A';
+      }
+      return /^[aeiou]/i.test(first) ? 'An' : 'A';
+    };
+
+    /**
+     * The label goes into the sentence exactly as written.
+     *
+     * Two earlier versions got this wrong in opposite directions.
+     * `toLowerCase()` gave "An aws access key id". Lowercasing only the first
+     * word gave "a stripe live secret key", "an indian PAN", "an aadhaar
+     * number" — brands and place names flattened into common nouns.
+     *
+     * Nothing can reliably tell a common noun from a proper one here, so the
+     * rule that is never wrong is to not try: a detector label is a name, and
+     * names keep their capitals mid-sentence. "A Stripe live secret key is in
+     * what you pasted" reads correctly; "a stripe live secret key" is simply
+     * an error, and the sort a reader notices immediately.
+     */
+    const rest = findings.length - 1;
+    let headline;
+    if (table) {
+      headline = 'A table of other people\u2019s records is in what you pasted';
+    } else if (!redactable && advisory) {
+      headline = advisory === 1
+        ? 'This reads as confidential material'
+        : `This reads as confidential material \u2014 ${advisory} signs of it`;
+    } else if (!rest) {
+      headline = `${indefinite(leadLabel)} ${leadLabel} is in what you pasted`;
+    } else {
+      // "credentials" only when every one of them is; otherwise "things",
+      // because calling an email address a credential is the overstatement
+      // this panel exists to avoid.
+      const kind = dangerous.length === findings.length ? 'credential'
+        : dangerous.length ? 'thing' : 'personal detail';
+      headline = `${indefinite(leadLabel)} ${leadLabel} and ${rest} other `
+        + `${kind}${rest === 1 ? '' : 's'} are in what you pasted`;
+    }
+
     const head = el('div', 'chhanni-head');
-    const gauge = el('div', 'chhanni-gauge');
-    gauge.append(el('b', null, String(risk.score)), el('span', null, '/100'));
-    gauge.setAttribute('aria-label', `Exposure score ${risk.score} out of 100`);
-
-    const headText = el('div', 'chhanni-headtext');
-    headText.append(el('strong', null, band || title));
-    headText.append(el('p', null, title));
-    // The number looks precise. It is a ranking, and it says so — under the
-    // headline, where it is read once rather than crowding the digits.
-    headText.append(el('span', 'chhanni-scorenote', SCORE_NOTE));
-    gauge.title = SCORE_NOTE;
-    head.append(gauge, headText);
-
+    head.appendChild(el('h2', null, headline));
     const close = el('button', 'chhanni-x', '\u00d7');
-    close.setAttribute('aria-label', 'Dismiss');
+    close.setAttribute('aria-label', 'Back to editing');
     close.onclick = () => { closePanel(); record('dismissed'); onDismiss?.(); };
     head.appendChild(close);
     panel.appendChild(head);
 
-    const body = el('div', 'chhanni-body');
-
-    // ── bulk disclosure, when there is one ──────────────────────────
-    if (table) {
-      const bulk = el('div', 'chhanni-bulk');
-      bulk.append(el('h3', null, 'Bulk disclosure'), el('p', null, table.description));
-      body.appendChild(bulk);
-    }
-
-    // ── which law this touches ──────────────────────────────────────
-    if (regimeNames && regimeNames.length) {
-      const regs = el('div', 'chhanni-regimes');
-      // Not "Regulated under", which reads as a finding of fact about your
-      // organisation. Chhanni cannot see the jurisdiction, the purpose or the
-      // lawful basis, and a chip that looks like a verdict is worse than no
-      // chip at all.
-      regs.appendChild(el('h3', null, 'Rules about this kind of data'));
-      const chips = el('div', 'chhanni-chips');
-      for (const name of regimeNames.slice(0, 5)) chips.appendChild(el('span', 'chhanni-chip', name));
-      regs.appendChild(chips);
-      regs.appendChild(el('p', 'chhanni-regnote', REGIME_NOTE));
-      body.appendChild(regs);
-    }
-
-    // ── findings, collapsed by detector and grouped by severity ─────
-    const bySeverity = new Map();
-    for (const g of groups) {
-      if (!bySeverity.has(g.severity)) bySeverity.set(g.severity, []);
-      bySeverity.get(g.severity).push(g);
-    }
-    for (const severity of SEVERITY_ORDER) {
-      const group = bySeverity.get(severity);
-      if (!group) continue;
-      if (severity === 'low') {
-        const labels = [...new Set(group.map((g) => g.label))].join(', ');
-        panel.dataset.alsoText = `Also found, lower risk: ${labels}.`;
-        continue;
-      }
-      const section = el('div', `chhanni-group chhanni-sev-${severity}`);
-      section.appendChild(el('h3', null, SEVERITY_TITLE[severity]));
-      const list = el('ul');
-      for (const g of group.slice(0, 6)) {
-        const li = el('li');
-        const row = el('div', 'chhanni-row');
-        const label = el('span', 'chhanni-label', g.label);
-        if (g.occurrences > 1) label.appendChild(el('i', 'chhanni-count', `\u00d7${g.occurrences}`));
-        // Advisory and blocking findings need to be told apart at a glance.
-        // "Payment card number" is a value that can be replaced; "Possible
-        // inside information" is what the text is *about*, and redacting it
-        // would destroy the question being asked.
-        if (g.advisory) label.appendChild(el('i', 'chhanni-tag', 'context'));
-        row.appendChild(label);
-        row.appendChild(el('code', g.advisory ? 'chhanni-quote' : null, g.preview));
-        li.appendChild(row);
-        if (g.note) li.appendChild(el('em', null, g.note));
-        list.appendChild(li);
-      }
-      if (group.length > 6) list.appendChild(el('li', 'chhanni-more', `and ${group.length - 6} more`));
-      section.appendChild(list);
-      body.appendChild(section);
-    }
-    panel.appendChild(body);
-
-    if (panel.dataset.alsoText) {
-      panel.appendChild(el('div', 'chhanni-also', panel.dataset.alsoText));
-    }
-    // What was *not* read, named file by file. Silence here would be the
-    // worst outcome this extension can produce: a screenshot nobody could
-    // look inside, reported the same way as one that came back clean.
-    if (coverage && coverage.length) {
-      const block = el('div', 'chhanni-coverage');
-      block.appendChild(el('h3', null, 'What Chhanni could not read'));
-      const list = el('ul');
-      for (const line of coverage.slice(0, 4)) list.appendChild(el('li', null, line));
-      if (coverage.length > 4) {
-        list.appendChild(el('li', 'chhanni-more', `and ${coverage.length - 4} more`));
-      }
-      block.appendChild(list);
-      panel.appendChild(block);
-    }
-
-    // ── actions ─────────────────────────────────────────────────────
-    const redactable = findings.filter((f) => !f.advisory).length;
-    const advisory = findings.length - redactable;
-
-    // ── what actually leaves, if you press the primary button ──
+    // ── what was found ──────────────────────────────────────────────
     //
-    // A findings count answers "how bad". It does not answer the question the
-    // person is actually asking, which is "what is about to reach the model".
-    // Those are different, and the second one is the only one they can act on.
-    if (destination || sendText !== undefined) {
-      const recv = el('div', 'chhanni-receive');
-      recv.appendChild(el('h3', null, destination ? `What ${destination} will receive` : 'What the model will receive'));
-      const lines = el('ul');
-      if (redactable) {
-        lines.appendChild(el('li', null,
-          `${redactable} value${redactable === 1 ? '' : 's'} replaced with ${onPseudonymise ? 'a placeholder or an alias' : 'a placeholder'}`));
-      }
-      if (advisory) {
-        lines.appendChild(el('li', null,
-          `${advisory} thing${advisory === 1 ? '' : 's'} marked “context” stay as written`));
-      }
-      if (preview && typeof preview.text === 'string') {
-        lines.appendChild(el('li', null,
-          `${preview.text.length.toLocaleString()} characters in total, of which `
-          + `${preview.changed} ${preview.changed === 1 ? 'is a placeholder' : 'are placeholders'}`));
-      } else if (typeof sendText === 'string') {
-        lines.appendChild(el('li', null, `${sendText.length.toLocaleString()} characters`));
-      }
-      for (const line of (coverage || []).slice(0, 2)) {
-        lines.appendChild(el('li', 'chhanni-receive-gap', `Not inspected — ${line}`));
-      }
-      recv.appendChild(lines);
-
-      /**
-       * The outbound text itself, not a description of it.
-       *
-       * This heading used to sit above a count worked out as
-       * `sendText.length - sum(span lengths)`, which is an estimate dressed
-       * as a fact: it ignores that a placeholder is a different length from
-       * the value it replaces, that two findings can overlap, that an
-       * encoded finding's span covers the whole encoded run, that a rich
-       * composer serialises differently from what was scanned. A heading
-       * that says "what ChatGPT will receive" has to be answered with the
-       * thing, and the thing is available — `redact()` already computed it
-       * in order for the button to work.
-       *
-       * So the panel renders excerpts of the actual transformed text, with
-       * the placeholders marked, from **the same object the button sends**.
-       * Not a recomputation that ought to agree: the same object. Showing
-       * the outbound text is safe by construction, because every value that
-       * made this panel appear has already been replaced in it.
-       */
-      if (preview && preview.excerpts?.length) {
-        const shown = el('div', 'chhanni-preview');
-        for (const part of preview.excerpts) {
-          const line = el('div', 'chhanni-preview-line');
-          if (part.before) line.appendChild(el('span', null, part.before));
-          line.appendChild(el('mark', 'chhanni-preview-token', part.token));
-          if (part.after) line.appendChild(el('span', null, part.after));
-          shown.appendChild(line);
-        }
-        if (preview.more > 0) {
-          shown.appendChild(el('div', 'chhanni-preview-more',
-            `and ${preview.more} more ${preview.more === 1 ? 'replacement' : 'replacements'}`));
-        }
-        recv.appendChild(shown);
-      }
-      panel.appendChild(recv);
+    // One flat list, severity-ordered, no section headings. The headings used
+    // to be category names in capitals — "CAN BE USED AGAINST YOU
+    // IMMEDIATELY" sat above "Legally privileged material", which is not a
+    // thing that can be used against you immediately. That is an internal
+    // tier name leaking into the interface and saying something false on the
+    // way out.
+    //
+    // The note under each label is the part worth keeping: "IAM key for AWS
+    // account 5810-3995-4779, decoded offline from the key itself" is the
+    // sentence that makes somebody trust this. It used to be set in the
+    // smallest type on the panel, below two blocks of hedging.
+    const ordered = [...groups].sort((a, b) =>
+      SEVERITY_ORDER.indexOf(a.severity) - SEVERITY_ORDER.indexOf(b.severity));
+    const list = el('ul', 'chhanni-found');
+    const SHOWN = 4;
+    for (const g of ordered.slice(0, SHOWN)) {
+      const li = el('li', g.advisory ? 'chhanni-ctx' : null);
+      const row = el('div', 'chhanni-row');
+      const label = el('span', 'chhanni-label', g.label);
+      if (g.occurrences > 1) label.appendChild(el('i', 'chhanni-count', `\u00d7${g.occurrences}`));
+      row.append(label, el('code', null, g.preview));
+      li.appendChild(row);
+      if (g.note) li.appendChild(el('p', 'chhanni-note', g.note));
+      list.appendChild(li);
     }
+    if (ordered.length > SHOWN) {
+      const more = ordered.slice(SHOWN).map((g) => g.label);
+      const li = el('li', 'chhanni-more');
+      li.textContent = `and ${more.length} more \u2014 ${more.slice(0, 3).join(', ')}`
+        + (more.length > 3 ? '\u2026' : '');
+      list.appendChild(li);
+    }
+    panel.appendChild(list);
 
-    /**
-     * Which button is the primary one, decided by what was found.
-     *
-     * "Redact and continue" was always primary, and for a credential it
-     * should be: there is nothing to preserve about an API key, and the
-     * useful outcome is that it is gone.
-     *
-     * For personal data it is the wrong default, and defaulting to it was
-     * quietly working against the thing this product is best at. Somebody
-     * pasting "draft a reply to priya.nair@example.com about order 874321"
-     * does not want the email removed — they want the draft. Redacting leaves
-     * the model guessing who it is writing to; an alias leaves it able to
-     * write the reply while never learning the address. `Person_A` and
-     * `person_a@example.invalid` preserve the task and remove the identity,
-     * which is the only transformation here that gives something back rather
-     * than only taking something away.
-     *
-     * So: anything abusable in the message and redaction leads. Nothing
-     * abusable, and an alias is possible, and the alias leads. Nothing to
-     * replace at all and the primary is simply an acknowledgement, because a
-     * button labelled "Redact 0" would be a lie about what pressing it does.
-     */
-    const tierOf = (f) => (tierOfId ? tierOfId(f.ruleId) : 'dangerous');
-    const dangerous = findings.filter((f) => !f.advisory && tierOf(f) === 'dangerous').length;
-    const aliasable = onPseudonymise && findings.some((f) => !f.advisory && ALIASABLE.has(f.ruleId));
-    const aliasLeads = !redactLabel && !dangerous && aliasable;
+    // ── the decision ────────────────────────────────────────────────
+    //
+    // Which button leads is decided by what was found: anything abusable and
+    // redaction leads, because there is nothing to preserve about an API key.
+    // Nothing abusable and an alias is possible, and the alias leads —
+    // somebody pasting "draft a reply to priya.nair@example.com about order
+    // 874321" wants the draft, not the email removed. `Person_A` leaves the
+    // model able to write the reply while never learning the address.
+    const aliasable = onPseudonymise && real.some((f) => ALIASABLE.has(f.ruleId));
+    const aliasLeads = !redactLabel && !dangerous.length && aliasable;
 
     const actions = el('div', 'chhanni-actions');
-    const aliasTitle = 'Replace names, emails, phone numbers and addresses with stable '
-      + 'stand-ins, so the model can still follow who is who.';
-
     const redactBtn = el('button', aliasLeads ? 'chhanni-second' : 'chhanni-primary',
-      redactLabel || (redactable
-        ? `Redact ${redactable} and continue`
-        : 'I understand, continue'));
+      redactLabel || (redactable ? `Replace ${redactable} and send` : 'Send anyway'));
+    redactBtn.dataset.action = redactable ? 'redact' : 'acknowledge';
     redactBtn.onclick = () => { closePanel(); record('redacted'); onRedact(); };
     const proceedBtn = el('button', 'chhanni-ghost', proceedLabel || 'Send as-is');
+    proceedBtn.dataset.action = 'send';
     proceedBtn.onclick = () => { closePanel(); record('sent'); onProceed(); };
 
     if (aliasable) {
       const aliasBtn = el('button', aliasLeads ? 'chhanni-primary' : 'chhanni-second',
-        aliasLeads ? 'Use aliases and continue' : 'Use aliases');
-      aliasBtn.title = aliasTitle;
+        aliasLeads ? 'Use aliases and send' : 'Use aliases');
+      aliasBtn.title = 'Replace names, emails, phone numbers and addresses with stable '
+        + 'stand-ins, so the model can still follow who is who.';
+      aliasBtn.dataset.action = 'alias';
       aliasBtn.onclick = () => { closePanel(); record('redacted'); onPseudonymise(); };
       if (aliasLeads) actions.append(aliasBtn, redactBtn, proceedBtn);
       else actions.append(redactBtn, aliasBtn, proceedBtn);
@@ -1143,34 +1066,118 @@
     }
     panel.appendChild(actions);
 
-    // Exactly what the redact button will do to each file. A .docx cannot be
-    // rewritten in place, and promising otherwise would be the lie that
-    // makes someone stop trusting the tool.
-    if (plan && plan.length) {
-      const block = el('div', 'chhanni-plan');
-      const list = el('ul');
-      for (const line of plan.slice(0, 4)) list.appendChild(el('li', null, line));
-      if (plan.length > 4) list.appendChild(el('li', 'chhanni-more', `and ${plan.length - 4} more`));
-      block.appendChild(list);
-      panel.appendChild(block);
+    /**
+     * The one sentence that is the whole argument for this product.
+     *
+     * Every other tool in this category blocks and leaves you to rewrite the
+     * message yourself. The reason somebody keeps this one installed is that
+     * the task still works afterwards — the key becomes a placeholder, the
+     * customer becomes `Person_A`, and the model answers the question anyway.
+     *
+     * It was nowhere in the interface. The panel explained five regulations
+     * and never once said the thing that makes pressing the button safe.
+     */
+    const promise = el('p', 'chhanni-promise');
+    if (redactable && !advisory) {
+      promise.textContent = aliasLeads
+        ? 'Your question still works \u2014 the model follows who is who, without the real names.'
+        : 'Your question still works \u2014 only the values change.';
+    } else if (redactable && advisory) {
+      promise.textContent = `Replacing changes ${redactable} value${redactable === 1 ? '' : 's'}. `
+        + `The ${advisory} marked as context stay \u2014 they are what the text is about.`;
+    } else {
+      promise.textContent = 'Nothing here can be replaced with a placeholder. '
+        + 'This is a decision, not a fix.';
     }
+    panel.appendChild(promise);
 
-    if (advisory) {
-      const block = el('div', 'chhanni-plan');
-      const list = el('ul');
-      list.appendChild(el('li', null, redactable
-        ? `Redacting replaces ${redactable} value${redactable === 1 ? '' : 's'}. The ${advisory} marked \u201ccontext\u201d stay \u2014 they are what the text is about, not values in it.`
-        : `Nothing here can be replaced with a placeholder. These ${advisory} are what the text is about, not values in it. This is a decision, not a fix.`));
-      block.appendChild(list);
-      panel.appendChild(block);
+    /**
+     * The text that will actually be sent, under the sentence that promises
+     * it — and taken from the very object the button sends, not recomputed.
+     *
+     * This was briefly folded into a disclosure with everything else, which
+     * was wrong. The promise line above is a claim; these lines are the only
+     * evidence for it on the surface, and a claim whose evidence is one click
+     * away is a claim most people will never check. `VERIFIED` and
+     * `DELIVERED` are separate states in this product precisely because the
+     * gap between them is where every interesting bug has lived, and this is
+     * the one place a person can see across it.
+     *
+     * Three excerpts, each a placeholder with the words around it. It is
+     * safe by construction: every value that raised this panel has already
+     * been replaced in the object being rendered.
+     */
+    if (preview && preview.excerpts?.length) {
+      const shown = el('div', 'chhanni-preview');
+      for (const part of preview.excerpts.slice(0, 3)) {
+        const line = el('div', 'chhanni-preview-line');
+        if (part.before) line.appendChild(el('span', null, part.before));
+        line.appendChild(el('mark', 'chhanni-preview-token', part.token));
+        if (part.after) line.appendChild(el('span', null, part.after));
+        shown.appendChild(line);
+      }
+      if (preview.more > 0) {
+        shown.appendChild(el('div', 'chhanni-preview-more',
+          `and ${preview.more} more ${preview.more === 1 ? 'replacement' : 'replacements'}`));
+      }
+      panel.appendChild(shown);
     }
 
     const hint = el('div', 'chhanni-hint');
     hint.append(el('kbd', null, 'Enter'),
       document.createTextNode(aliasLeads ? ' use aliases  \u00b7  '
-        : redactable ? ' redact  \u00b7  ' : ' continue  \u00b7  '),
+        : redactable ? ' replace  \u00b7  ' : ' send  \u00b7  '),
       el('kbd', null, 'Esc'), document.createTextNode(' back to editing'));
     panel.appendChild(hint);
+
+    // ── everything else, folded away ────────────────────────────────
+    //
+    // All of this was open on the panel at once: a bulk-disclosure note, five
+    // regulation chips, a list of what could not be read, a description of
+    // what the provider would receive, excerpts of the outbound text, and a
+    // per-file plan. Ten sections. The panel overflowed its own height and
+    // clipped the buttons, which is the one thing an interruption must never
+    // do.
+    //
+    // None of it is deleted, because each answers a real question. It is
+    // folded, because none of it is the question being asked in the two
+    // seconds before Enter.
+    const details = [];
+
+    if (typeof preview?.text === 'string') {
+      const what = el('p', 'chhanni-sub',
+        `${preview.text.length.toLocaleString()} characters in all, of which `
+        + `${preview.changed} ${preview.changed === 1 ? 'is a placeholder' : 'are placeholders'}.`);
+      details.push([destination ? `What ${destination} receives` : 'What the model receives', what]);
+    }
+
+    // What was *not* read, named file by file. Silence here would be the worst
+    // outcome this extension can produce: a screenshot nobody could look
+    // inside, reported the same way as one that came back clean. So it is
+    // folded, never dropped — and the summary line says how many, so the fold
+    // itself carries the warning.
+    if (coverage && coverage.length) {
+      const block = el('ul', 'chhanni-plain');
+      for (const line of coverage.slice(0, 6)) block.appendChild(el('li', null, line));
+      details.push([`${coverage.length} ${coverage.length === 1 ? 'thing' : 'things'} could not be read`, block]);
+    }
+
+    if (plan && plan.length) {
+      const block = el('ul', 'chhanni-plain');
+      for (const line of plan.slice(0, 6)) block.appendChild(el('li', null, line));
+      details.push(['What happens to each file', block]);
+    }
+
+    if (table) {
+      details.push(['Bulk disclosure', el('p', 'chhanni-sub', table.description)]);
+    }
+
+    for (const [summary, content] of details) {
+      const d = el('details', 'chhanni-detail');
+      d.appendChild(el('summary', null, summary));
+      d.appendChild(content);
+      panel.appendChild(d);
+    }
 
     // Precise about the subject. Chhanni made no request; the prompt itself is
     // still on its way to whichever provider this page belongs to the moment
@@ -1179,7 +1186,6 @@
     // has no way to check, so it has to be the one that is exactly true.
     panel.appendChild(el('div', 'chhanni-foot',
       'Checked on this device. Chhanni made no network request.'));
-
     document.body.appendChild(panel);
     requestAnimationFrame(() => panel?.classList.add('chhanni-in'));
     panel.querySelector('.chhanni-primary')?.focus();
