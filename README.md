@@ -308,7 +308,7 @@ Add-ons are free. Store assets are generated at the required sizes in
 
 | | |
 |---|---|
-| **[LIMITATIONS](docs/LIMITATIONS.md)** | **Everything this does not do, in twenty sections. Start here if you are deciding whether to trust it.** |
+| **[LIMITATIONS](docs/LIMITATIONS.md)** | **Everything this does not do, in twenty-one sections. Start here if you are deciding whether to trust it.** |
 | [ARCHITECTURE](docs/ARCHITECTURE.md) | Module graph, the four interception flows, the gating stack, storage split |
 | [BENCHMARK](docs/BENCHMARK.md) | Every number, how to reproduce it, and what it does not say |
 | [NER](docs/NER.md) | The on-device model, its 71.7% ceiling, the context layer, eight scripts |
@@ -342,7 +342,7 @@ records — name, email, phone, PAN and compensation"* and then replaces only
 the names is detected-but-not-redacted. Both were real, both are fixed, and
 both are in [docs/LIMITATIONS.md](docs/LIMITATIONS.md) § 0 with what remains.
 
-The full version is twenty sections, written because a boundary nobody
+The full version is twenty-one sections, written because a boundary nobody
 states is a boundary everybody crosses. The short version:
 
 - **No OCR.** Text that exists only as pixels is not read. The panel names the

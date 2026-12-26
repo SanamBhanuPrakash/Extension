@@ -1583,7 +1583,40 @@
     maxWait = Math.min(MAX_WAIT_CAP_MS, Math.max(MIN_WAIT_MS, Math.round(passCost / SHARE)));
   }
 
+  /**
+   * A tab nobody is looking at does no work.
+   *
+   * This content script runs in every matched tab, and somebody with a day's
+   * worth of AI tabs open has fifteen of them. Each one held a
+   * MutationObserver feeding a scanner that read the transcript, ran the
+   * engine over it and raised a notice — in a tab whose notice nobody could
+   * see. A reply that streams on in a background tab kept that loop running
+   * for as long as it streamed.
+   *
+   * The work is not dropped, it is deferred. The point of the response
+   * scanner is to tell somebody about a credential in a reply they are
+   * reading; if they are not reading it, it can wait until they are, and the
+   * unread-history walk already exists to catch up on whatever accumulated.
+   *
+   * Only this scanner pauses. Paste, typing and send interception are driven
+   * by user interaction, which cannot happen in a tab that is not frontmost,
+   * so they need no gate and must not have one.
+   */
+  let deferredWhileHidden = false;
+  const tabHidden = () => typeof document !== 'undefined' && document.visibilityState === 'hidden';
+
   function schedulePass(delay = DEBOUNCE_MS) {
+    if (tabHidden()) {
+      // No timers at all while hidden: a pending one would fire on a throttled
+      // background clock and do the work anyway, just later and less
+      // predictably.
+      clearTimeout(responseTimer);
+      clearTimeout(ceilingTimer);
+      responseTimer = null;
+      ceilingTimer = null;
+      deferredWhileHidden = true;
+      return;
+    }
     clearTimeout(responseTimer);
     responseTimer = setTimeout(runPass, delay);
     if (ceilingTimer === null) ceilingTimer = setTimeout(runPass, maxWait);
@@ -1594,10 +1627,21 @@
     clearTimeout(ceilingTimer);
     responseTimer = null;
     ceilingTimer = null;
+    if (tabHidden()) { deferredWhileHidden = true; return; }
     const t0 = performance.now();
     try { inspectResponses(); } catch { /* never let a pass break the page */ }
     notePassCost(performance.now() - t0);
   }
+
+  document.addEventListener('visibilitychange', () => {
+    if (tabHidden() || !deferredWhileHidden) return;
+    deferredWhileHidden = false;
+    // Straight away rather than on the debounce: whatever arrived while the
+    // tab was in the background is already old, and the person is looking at
+    // it now.
+    schedulePass(0);
+  });
+
 
   /**
    * What gets scanned, in what order, and how much is promised.

@@ -1339,6 +1339,31 @@ await test('a Kubernetes Secret does not reach the provider', 'app-textarea.html
   t.equal(JSON.stringify(await sent(p)), '[]', 'the manifest reached the provider');
 });
 
+// ── a reply that arrives in a background tab ──────────────────────────────
+//
+// There is no case here for it, and that is a statement about this harness
+// rather than about the behaviour.
+//
+// `content.js` pauses the response scanner while `document.visibilityState`
+// is "hidden" and runs the deferred pass on `visibilitychange`. Proving it
+// needs a tab that is genuinely in the background, and this environment
+// cannot produce one: headless Chromium has no tab strip, so every page
+// reports "visible"; `bringToFront` does not change it; `Page.
+// setWebLifecycleState` does not change it; and headed under Xvfb,
+// Playwright's pages are separate windows rather than tabs competing for one
+// foreground, so both stay visible. Measured, not assumed — all four were
+// tried.
+//
+// Faking it is not an option worth taking. `document.visibilityState` cannot
+// be overridden from the page for a content script, because an isolated world
+// has its own prototype chain; patching it would test the patch. A test that
+// asserts a mocked visibility state would pass whether or not the gate works,
+// which is the kind of green this repository has spent a month removing.
+//
+// So it is recorded in docs/LIMITATIONS.md as untested rather than claimed
+// here, and the gate stays: fifteen lines of standard visibility handling,
+// which is cheap to be right about and expensive to leave out.
+
 await test('a credential streamed into a reply is reported', 'app-live.html', async (p, t) => {
   await p.evaluate((reply) => window.__stream(reply, { chunk: 8, every: 20 }),
     `Set AWS_ACCESS_KEY_ID=${KEY} in the environment and restart the worker. `

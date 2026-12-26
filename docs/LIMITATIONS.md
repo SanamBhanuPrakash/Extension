@@ -1022,7 +1022,43 @@ What does not exist:
 
 ---
 
-## 19. Things this is not
+## 19. A background tab is gated, and the gate is untested
+
+The content script runs in every matched tab. Somebody with a day of AI tabs
+open has fifteen of them, and each one used to hold a MutationObserver
+feeding a response scanner that read the transcript and ran the engine over
+it — in a tab whose notice nobody could see, for as long as a reply kept
+streaming.
+
+`content.js` now pauses that scanner while `document.visibilityState` is
+`hidden`, sets no timers at all in that state, and runs the deferred pass on
+`visibilitychange`. The work is deferred rather than dropped: the point of
+the response scanner is to tell somebody about a credential in a reply they
+are reading, and if they are not reading it, it can wait.
+
+Only that scanner pauses. Paste, typing and send interception are driven by
+user interaction, which cannot happen in a tab that is not frontmost, so they
+have no gate and must not get one.
+
+**The gate has no browser test, because this harness cannot produce a
+backgrounded tab.** Four approaches were tried and measured: headless
+Chromium has no tab strip and reports every page `visible`; `bringToFront`
+does not change it; `Page.setWebLifecycleState` does not change it; and headed
+under Xvfb, Playwright's pages are separate windows rather than tabs
+competing for one foreground, so both stay visible.
+
+Faking it was rejected rather than overlooked. `document.visibilityState`
+cannot be overridden from the page for a content script, because an isolated
+world has its own prototype chain — patching it would test the patch, and a
+test that passes whether or not the gate works is worse than no test.
+
+So: the behaviour is standard, the code is fifteen lines, and the claim here
+is that it is written, not that it is proven. Anybody with a real browser can
+check it in ten seconds — open two AI tabs, stream a reply in one, switch
+away, and watch the notice arrive when you come back rather than while you
+were gone.
+
+## 20. Things this is not
 
 - Not a DLP platform. No agent, no gateway, no endpoint coverage, no console.
 - Not a guarantee. It reduces accidental disclosure; it does not prevent
