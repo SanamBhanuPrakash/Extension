@@ -1,4 +1,4 @@
-import { read, clear, breakdown, distinctSecrets, ago } from './store.js';
+import { read, clear, ago } from './store.js';
 import { DEFAULTS as POLICY_DEFAULTS, readPolicy, writePolicy } from './policy.js';
 
 const $ = (id) => document.getElementById(id);
@@ -223,29 +223,6 @@ async function unwatch(origin, tab) {
   render();
 }
 
-function renderBreakdown(events) {
-  const rows = breakdown(events);
-  if (!rows.length) return;
-  $('breakdownSection').hidden = false;
-  const max = rows[0].n;
-  $('breakdown').replaceChildren(...rows.map((r) => {
-    const el = document.createElement('div');
-    el.className = 'bar';
-    const label = document.createElement('b');
-    label.className = `sev-${r.severity}`;
-    label.textContent = r.label;
-    const n = document.createElement('em');
-    n.textContent = String(r.n);
-    const track = document.createElement('div');
-    track.className = 'track';
-    const fill = document.createElement('div');
-    fill.className = 'fill';
-    fill.style.width = `${Math.round((r.n / max) * 100)}%`;
-    track.appendChild(fill);
-    el.append(label, n, track);
-    return el;
-  }));
-}
 
 function renderRecent(events) {
   const list = $('recent');
@@ -303,19 +280,53 @@ async function render() {
   $('dot').className = `dot${on && watching ? '' : ' off'}`;
   $('statusText').textContent = !on ? 'off' : watching ? 'on' : 'idle';
 
-  $('nCaught').textContent = state.caught;
-  $('nRedacted').textContent = state.redacted;
-  $('nDistinct').textContent = distinctSecrets(state.events);
+  /**
+   * One quiet line instead of three big numbers and a bar chart.
+   *
+   * "47 caught / 41 redacted / 6 distinct" took a third of the popup and
+   * answered nothing anybody does something about; "distinct" was jargon for
+   * a number nobody had asked for. The tally is proof the thing is working,
+   * which is worth one line and not a section.
+   */
+  $('tally').textContent = state.caught
+    ? `${state.caught} caught \u00b7 ${state.redacted} replaced`
+    : '';
 
-  renderBreakdown(state.events);
   renderRecent(state.events);
+  renderMode(policy);
+}
 
-  const mode = $('mode');
-  mode.value = policy.mode;
-  mode.onchange = async () => {
-    await writePolicy({ mode: mode.value }, policy);
-    render();
+/** What each mode actually does, in the control itself. */
+const MODE_NOTE = {
+  strict: 'Stops on anything found, names and addresses included.',
+  warn: 'Stops on credentials and ID numbers. Everything else is mentioned, not blocked.',
+  off: 'Nothing is inspected on any site.',
+};
+
+function renderMode(policy) {
+  const seg = $('seg');
+  for (const b of seg.querySelectorAll('button')) {
+    const on = b.dataset.mode === policy.mode;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-checked', String(on));
+    b.tabIndex = on ? 0 : -1;
+    b.onclick = async () => {
+      if (b.dataset.mode === policy.mode) return;
+      await writePolicy({ mode: b.dataset.mode }, policy);
+      render();
+    };
+  }
+  // Arrow keys move within a radiogroup; Tab moves past it. This is what a
+  // segmented control is expected to do and a <select> got for free.
+  seg.onkeydown = (e) => {
+    const keys = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 };
+    if (!(e.key in keys)) return;
+    e.preventDefault();
+    const all = [...seg.querySelectorAll('button')];
+    const at = all.findIndex((b) => b.classList.contains('on'));
+    all[(at + keys[e.key] + all.length) % all.length].click();
   };
+  $('modeNote').textContent = MODE_NOTE[policy.mode] || '';
 }
 
 $('settings').onclick = () => chrome.runtime.openOptionsPage();
