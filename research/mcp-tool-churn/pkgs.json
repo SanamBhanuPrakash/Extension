@@ -1,0 +1,7 @@
+["firecrawl-mcp","@upstash/context7-mcp","mcp-server-kubernetes",
+ "@wonderwhy-er/desktop-commander","mongodb-mcp-server","@playwright/mcp","@sentry/mcp-server",
+ "exa-mcp-server","@supabase/mcp-server-supabase","figma-developer-mcp","@21st-dev/magic",
+ "@modelcontextprotocol/server-everything","@modelcontextprotocol/server-filesystem","tavily-mcp",
+ "@notionhq/notion-mcp-server","airtable-mcp-server","@modelcontextprotocol/server-memory",
+ "@agentdeskai/browser-tools-mcp","@modelcontextprotocol/server-sequential-thinking",
+ "@modelcontextprotocol/server-github"]
