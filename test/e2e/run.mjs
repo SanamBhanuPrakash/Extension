@@ -1346,6 +1346,64 @@ await test('the panel can be moved with the keyboard alone', 'app-textarea.html'
     'the move handle swallowed Escape');
 });
 
+await test('six tabs recording at once lose nothing', 'app-textarea.html', async (p, t, ctx) => {
+  // The n-tab question, asked where it actually bites.
+  //
+  // `record()` used to read the log, change it and write it back from
+  // whichever tab raised the panel. With one tab that is correct; with two it
+  // is a lost update, because both read the same state, both compute the same
+  // total, and the second write erases the first. In a tool whose history is
+  // the only record of what it caught, that is not a performance problem.
+  //
+  // chrome.storage has no compare-and-swap, and the Web Locks API is scoped
+  // per origin, so two tabs on different AI sites could not share a lock even
+  // if they took one. The service worker is a single instance per profile, so
+  // every write arrives at one place and is applied in order.
+  const TABS = 6;
+  await onExtensionPage(ctx, async () => {
+    const { clear } = await import('./store.js');
+    await clear();
+  });
+
+  const tabs = [p];
+  for (let i = 1; i < TABS; i++) {
+    const other = await ctx.newPage();
+    await other.goto(p.url());
+    tabs.push(other);
+  }
+  for (const tab of tabs) await waitReady(tab, '#prompt-textarea');
+
+  // Each tab pastes exactly one credential, then sends it as-is, which is
+  // what writes to the log. Fired together rather than in turn: in sequence
+  // the old code passes, because nothing overlaps.
+  await Promise.all(tabs.map(async (tab, i) => {
+    await paste(tab, `worker ${i} connects with ${KEY} on boot`);
+    await tab.waitForSelector('.scrim-panel', { timeout: 20000 });
+  }));
+  const clicks = await Promise.all(tabs.map((tab) =>
+    tab.click('.scrim-panel [data-action="send"]', { timeout: 8000 })
+      .then(() => 'ok', (e) => String(e).split('\n')[0])));
+  t.ok(clicks.every((r) => r === 'ok'), `a tab could not send: ${JSON.stringify(clicks)}`);
+  await p.waitForTimeout(3000);
+
+  // Through `read()`, which is what the popup calls. An earlier version of
+  // this read the raw storage key instead and passed while the worker was
+  // writing `log` and every reader was asking for `history` — the write
+  // succeeded, the read succeeded, and the history was empty for ever.
+  const log = await onExtensionPage(ctx, async () => {
+    const { read } = await import('./store.js');
+    const s = await read();
+    return { caught: s.caught, sent: s.sent, events: s.events.length };
+  });
+
+  t.equal(log.caught, TABS,
+    `${TABS} tabs each recorded one finding, the log counted ${log.caught}`);
+  t.equal(log.events, TABS, `${TABS} entries expected, ${log.events} survived`);
+  t.equal(log.sent, TABS, `the sent counter says ${log.sent}`);
+
+  for (const tab of tabs.slice(1)) await tab.close();
+});
+
 await test('an allowlist entry never reaches storage.sync', 'app-textarea.html', async (p, t, ctx) => {
   const secretish = 'acme-project-thunderbird';
   const areas = await onExtensionPage(ctx, async (value) => {

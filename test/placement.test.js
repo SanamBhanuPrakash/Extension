@@ -238,3 +238,31 @@ test('a height is optional, and stays optional', () => {
   assert.equal(place({ mode: 'float', corner: 'br', w: 392 }, DESKTOP).h, null);
   assert.equal(resizeTo({ w: 392, h: null }, { x: -10, y: -10 }, 'br', DESKTOP).h, null);
 });
+
+// ─────────────────────────────────────────── the worker and the store agree
+//
+// `background.js` owns every write to the history and `store.js` owns every
+// read, and they cannot import from each other: a service worker and a
+// content script do not share a module instance. So the constants are
+// duplicated, and the first time they were, they disagreed — the worker wrote
+// `log` while every reader asked for `history`. Nothing threw. The write
+// succeeded, the read succeeded, and the popup would have shown an empty
+// history for ever.
+test('the service worker writes the key the store reads', async () => {
+  const { readFileSync } = await import('node:fs');
+  const grab = (file, name) => {
+    const m = readFileSync(file, 'utf8').match(
+      new RegExp(`const ${name} = ([^;]+);`));
+    assert.ok(m, `${name} is not declared in ${file}`);
+    return m[1].trim();
+  };
+  for (const name of ['KEY', 'MAX_LOG']) {
+    assert.equal(grab('extension/background.js', name), grab('extension/store.js', name),
+      `${name} differs between the worker and the store`);
+  }
+  // And the shape it writes has to be the shape the store returns.
+  const worker = readFileSync('extension/background.js', 'utf8');
+  for (const field of ['events', 'caught', 'redacted', 'sent']) {
+    assert.ok(worker.includes(field), `the worker never touches ${field}`);
+  }
+});

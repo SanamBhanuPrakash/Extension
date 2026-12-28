@@ -3,6 +3,26 @@
   "name": "Scrim \u2014 a mesh for your prompts",
   "version": "0.4.0",
   "description": "Catches credentials and personal data in your prompts and attachments before you send them. Scrim itself sends nothing anywhere.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "Scrim",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
   "permissions": [
     "storage",
     "scripting"
@@ -31,6 +51,9 @@
     "https://claude.com/*",
     "https://console.anthropic.com/*",
     "https://platform.openai.com/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*"
   ],
   "content_scripts": [
     {
@@ -70,6 +93,13 @@
       "match_about_blank": true
     }
   ],
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
+  "storage": {
+    "managed_schema": "managed-schema.json"
+  },
   "web_accessible_resources": [
     {
       "resources": [
@@ -82,31 +112,5 @@
         "https://*/*"
       ]
     }
-  ],
-  "options_ui": {
-    "page": "options.html",
-    "open_in_tab": true
-  },
-  "action": {
-    "default_title": "Scrim",
-    "default_popup": "popup.html",
-    "default_icon": {
-      "16": "icons/icon-16.png",
-      "32": "icons/icon-32.png",
-      "48": "icons/icon-48.png",
-      "128": "icons/icon-128.png"
-    }
-  },
-  "icons": {
-    "16": "icons/icon-16.png",
-    "32": "icons/icon-32.png",
-    "48": "icons/icon-48.png",
-    "128": "icons/icon-128.png"
-  },
-  "storage": {
-    "managed_schema": "managed-schema.json"
-  },
-  "optional_host_permissions": [
-    "https://*/*"
   ]
 }

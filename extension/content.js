@@ -166,12 +166,12 @@
       extractDocument, rewriteMode, rewriteBytes, describeKind, store,
       readPolicy, isPolicyChange, place, fromDrag, stepCorner, resizeTo, CORNERS;
   try {
-    const [detectM, riskM, regM, compM, manM, redM, docM, storeM, polM, placeM] =
+    const [detectM, riskM, regM, compM, manM, redM, storeM, polM, placeM] =
       await Promise.all([
         import(url('engine/detect.js')), import(url('engine/risk.js')),
         import(url('engine/regulations.js')), import(url('engine/composer.js')),
         import(url('engine/managed.js')), import(url('engine/redact.js')),
-        import(url('engine/documents.js')), import(url('store.js')),
+        import(url('store.js')),
         import(url('policy.js')), import(url('engine/placement.js')),
       ]);
     ({ scan, groupFindings, RULES, tierOfId } = detectM);
@@ -180,7 +180,6 @@
     ({ isComposer, isSendControl, SEND_SELECTOR } = compM);
     ({ mergePolicy } = manM);
     ({ redact, pseudonymise } = redM);
-    ({ extractDocument, rewriteMode, rewriteBytes, describeKind } = docM);
     store = storeM;
     ({ readPolicy, isPolicyChange } = polM);
     ({ place, fromDrag, stepCorner, resizeTo, CORNERS } = placeM);
@@ -246,6 +245,38 @@
    * monitor is the corner the composer occupies on a laptop, so syncing it
    * would be a feature that actively makes things worse.
    */
+  /**
+   * The document stack, loaded the first time a file is attached.
+   *
+   * `documents.js` pulls in the ZIP reader, the OOXML parser, the PDF text
+   * extractor, the spreadsheet reader and the image metadata reader —
+   * roughly 70 KB of parsers that exist for one case. Most sessions never
+   * attach anything, and this content script runs in every matched tab, so
+   * that was 70 KB held per tab for a feature most of them never reach.
+   *
+   * Deferring it is safe because every use is downstream of `inspect()`,
+   * which is already async: the import is awaited once at the entry point
+   * and the module-level bindings are filled in, so the synchronous uses
+   * further down are unchanged.
+   *
+   * The promise is cached, so a second attachment does not re-import and two
+   * files dropped at once share one load rather than racing.
+   */
+  let documentsReady = null;
+  function loadDocuments() {
+    if (!documentsReady) {
+      documentsReady = import(url('engine/documents.js')).then((m) => {
+        ({ extractDocument, rewriteMode, rewriteBytes, describeKind } = m);
+        return m;
+      }).catch((err) => {
+        // Let the next attachment try again rather than poisoning the cache.
+        documentsReady = null;
+        throw err;
+      });
+    }
+    return documentsReady;
+  }
+
   const PLACEMENT_KEY = 'panelPlacement';
   let placements = null;
 
@@ -2484,6 +2515,7 @@
    * itself.
    */
   async function inspect(files) {
+    await loadDocuments();
     const reports = [];
     for (const file of files) {
       if (file.size > MAX_FILE) {
@@ -2569,6 +2601,7 @@
 
   /** Shared flow for drop, file-input selection and a pasted image. */
   async function guardFiles(files, { onAllow, onCancel }) {
+    await loadDocuments();
     let reports;
     try {
       reports = await inspect(files);

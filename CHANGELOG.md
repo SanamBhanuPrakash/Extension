@@ -129,7 +129,54 @@ Three defects found on the way, two of them by tests:
   and no edge test could see it. It is measured from the pointer now, which
   is also simply what the hand is aiming with.
 
-- 163 tests, 49 browser cases, 20 gate criteria, and 50 decision records.
+### Six tabs recording at once were losing two of them
+
+`record()` read the history, changed it and wrote it back, from whichever tab
+raised the panel. With one tab that is correct. With six it is a lost update:
+each reads the same state, each computes the same total, and the last write
+erases the rest. Measured, not theorised — six tabs sending together recorded
+**four** findings out of six, every time.
+
+In a tool whose history is the only record of what it caught, that is not a
+performance problem.
+
+`chrome.storage` has no compare-and-swap, and the Web Locks API is scoped per
+origin, so two tabs on different AI sites could not share a lock even if they
+took one. The fix is architectural: a service worker is a single instance per
+profile, so every write from every tab arrives at one place and is applied in
+order, with a promise chain inside the worker because `await` yields there too.
+
+The browser case opens six real tabs, fires them together and reads the
+history back through the same `read()` the popup uses. It was confirmed to go
+red against the old code.
+
+**And the first version of that worker wrote the wrong key.** It used `log`
+while every reader asked for `history`. Nothing threw: the write succeeded,
+the read succeeded, and the popup would have shown an empty history for ever.
+The worker and the store cannot import from each other — a service worker and
+a content script do not share a module instance — so a unit test now asserts
+their constants agree, and it was confirmed to catch the drift.
+
+### 64 KB a tab that most tabs never needed
+
+`documents.js` pulls in the ZIP reader, the OOXML parser, the PDF text
+extractor and the image metadata reader: five modules and about 64 KB of
+parsers that exist for one case. The content script runs in every matched
+tab, so that was held in every tab for a feature most never reach. It loads
+on the first attachment now, which is safe because every use is downstream of
+`inspect()`, already async.
+
+Measured rather than assumed, with and without the extension on the same
+page: **0.25 MB per tab**, and 0.26 MB per tab across eight. Fifteen AI tabs
+cost under 4 MB.
+
+That measurement also stopped a change. The name dictionaries are 226 KB of
+the 437 KB that still loads at boot, and rewriting them into a probabilistic
+structure would have cut that substantially — but at 0.25 MB a tab there is
+nothing there worth the precision risk, and optimising a number nobody
+measured is the mistake this project has already made once.
+
+- 164 tests, 50 browser cases, 20 gate criteria, and 50 decision records.
 
 ### The one step left could not have worked
 

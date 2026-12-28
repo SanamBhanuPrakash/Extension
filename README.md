@@ -367,8 +367,8 @@ states is a boundary everybody crosses. The short version:
 
 ```console
 $ node --test test/*.test.js
-# tests 163
-# pass 163
+# tests 164
+# pass 164
 ```
 
 Checksums against known-good and known-bad vectors, a proof that the

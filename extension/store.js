@@ -35,9 +35,22 @@ export async function read() {
  * @param {Array} findings  findings from scan(); `match` is ignored on purpose
  * @param {{host: string, action: 'redacted'|'sent'|'dismissed'}} context
  */
+/**
+ * Hand the write to the one writer.
+ *
+ * This used to read the log, change it and write it back from whichever tab
+ * raised the panel. With one tab that is correct. With two it is a lost
+ * update: both read the same state, both compute the same total, and the
+ * second write erases the first — so findings disappear from the history and
+ * the counters drift below the truth. `chrome.storage` has no
+ * compare-and-swap and the Web Locks API is scoped per origin, so two tabs
+ * on different AI sites could not share a lock even if they took one.
+ *
+ * The service worker is a single instance per profile, so every write from
+ * every tab arrives at one place and is applied in order.
+ */
 export async function record(findings, { host, action }) {
   if (!findings.length) return;
-  const state = await read();
   const at = Date.now();
   const events = findings.map((f) => ({
     ruleId: f.ruleId,
@@ -49,15 +62,37 @@ export async function record(findings, { host, action }) {
     action,
     at,
   }));
-  state.events = [...events, ...state.events].slice(0, MAX_LOG);
-  state.caught += findings.length;
-  if (action === 'redacted') state.redacted += findings.length;
-  if (action === 'sent') state.sent += findings.length;
-  try { await chrome.storage.local.set({ [KEY]: state }); } catch { /* quota; drop it */ }
+  try {
+    await chrome.runtime.sendMessage({
+      type: 'scrim:record', events, action, count: findings.length,
+    });
+  } catch {
+    /*
+     * The worker could not be reached — it is being replaced during an
+     * update, or the extension is unloading. Writing directly reintroduces
+     * the race this function exists to remove, and that is still the better
+     * of the two outcomes: a possible lost update is a worse log than a
+     * serialised one, and no entry at all is a worse log than both.
+     */
+    try {
+      const state = await read();
+      state.events = [...events, ...state.events].slice(0, MAX_LOG);
+      state.caught += findings.length;
+      if (action === 'redacted') state.redacted += findings.length;
+      if (action === 'sent') state.sent += findings.length;
+      await chrome.storage.local.set({ [KEY]: state });
+    } catch { /* quota, or gone; drop it */ }
+  }
 }
 
 export async function clear() {
-  try { await chrome.storage.local.set({ [KEY]: { ...EMPTY } }); } catch { /* ignore */ }
+  // Through the worker as well, so a clear cannot interleave with a record
+  // that is already in flight and resurrect the entries it just removed.
+  try {
+    await chrome.runtime.sendMessage({ type: 'scrim:clear' });
+  } catch {
+    try { await chrome.storage.local.set({ [KEY]: { ...EMPTY } }); } catch { /* ignore */ }
+  }
 }
 
 /** Top rule ids by count, for the popup's breakdown. */
