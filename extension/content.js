@@ -1907,13 +1907,27 @@
    *
    * So the ceiling is derived from the measurement instead of asserted: a
    * pass times itself, and the interval is set so the scanner never takes
-   * more than SHARE of one core. On a short thread that floors at three
-   * seconds; on a 1.7 MB thread on a slow machine it stretches, and the
-   * notice about a credential in a reply arrives later. That is the honest
-   * trade — later, and stated in the popup, rather than a page that stutters
-   * while somebody is reading it.
+   * more than SHARE of one core. On a 1.7 MB thread on a slow machine it
+   * stretches, and the notice about a credential in a reply arrives later.
+   * That is the honest trade — later, and stated in the popup, rather than a
+   * page that stutters while somebody is reading it.
+   *
+   * The floor used to be three seconds, and that was the one number here not
+   * derived from anything. The share formula already guarantees the budget:
+   * a pass costing 4 ms earns a 200 ms interval at 2% of a core, and the
+   * floor was overriding that to 3000 ms. It bought no safety the formula
+   * did not already provide, and it cost the whole latency — a credential in
+   * a reply took 2.85 s to be noticed on an ordinary conversation when the
+   * scanner was using 0.13% of a core to wait.
+   *
+   * 750 ms instead. Below about a quarter second the timer itself starts to
+   * matter, and there is no call to go near that: at a 4 ms pass this is
+   * 0.5% of a core, a quarter of what the policy allows, and the notice
+   * arrives in well under a second. Slow machines and huge threads are
+   * unaffected, because for them the share formula was always the binding
+   * constraint and still is.
    */
-  const MIN_WAIT_MS = 3000;
+  const MIN_WAIT_MS = 750;
   const MAX_WAIT_CAP_MS = 20000;
   const SHARE = 0.02;
   let passCost = 0;

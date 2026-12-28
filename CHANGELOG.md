@@ -176,6 +176,37 @@ structure would have cut that substantially — but at 0.25 MB a tab there is
 nothing there worth the precision risk, and optimising a number nobody
 measured is the mistake this project has already made once.
 
+### A credential in a reply is noticed in under a second, not three
+
+The response scanner sets its own interval: a pass times itself and the gap
+is sized so scanning never takes more than 2% of a core. That part was right.
+The floor under it was not.
+
+`MIN_WAIT_MS` was 3000, and it was the one number in that block derived from
+nothing. The share formula already guarantees the budget — a pass costing
+4 ms earns a 200 ms interval at 2% of a core — and the floor was overriding
+that to three seconds. It bought no safety the formula did not already
+provide, and it cost the entire latency: the scanner was burning **0.13% of
+a core** and taking **2.85 seconds** to notice a credential in a reply.
+
+750 ms instead. Below about a quarter second the timer itself starts to
+matter and there is no call to go near that; at a 4 ms pass this is 0.5% of a
+core, a quarter of what the policy permits.
+
+Measured, same suite, before and after:
+
+| conversation | before | after |
+|---|---|---|
+| 50 turns | 2846 ms | **764 ms** |
+| 600 turns | 2855 ms | **962 ms** |
+| 1500 turns | 2898 ms | **1936 ms** |
+| a reply arriving while an indicator ticks | 2239 ms | **391 ms** |
+
+Heap is unchanged at 5/7/9 MB and every budget still passes. Slow machines
+and very large threads are unaffected, because for them the share formula was
+always the binding constraint and still is — which is the point of deriving
+the interval instead of asserting it.
+
 - 164 tests, 50 browser cases, 20 gate criteria, and 50 decision records.
 
 ### The one step left could not have worked
