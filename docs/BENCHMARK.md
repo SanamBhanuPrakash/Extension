@@ -3,7 +3,7 @@
 ```console
 $ node bench/run.js
 
-Chhanni benchmark
+Scrim benchmark
 seed 20260925 · 424 cases · 241 positive · 183 hard negative
 
   precision   100.0%   241 true / 0 false positives
@@ -279,7 +279,7 @@ real-world input is either not measuring or not telling you.
 - **Not comparable to the table above.** Those figures come from real source
   repositories ([SecretBench](https://arxiv.org/pdf/2303.06729): 818 repos,
   97,479 candidates); this corpus is synthetic and prompt-shaped. Running
-  Chhanni against SecretBench is the obvious next step and has not been done.
+  Scrim against SecretBench is the obvious next step and has not been done.
 - **The wild corpus is source code.** Fifteen large public repositories are not
   a sample of what people paste into an AI tool. Real prompts carry more prose,
   more spreadsheets and more documents, and nobody has published a corpus of

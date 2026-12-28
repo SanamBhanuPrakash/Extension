@@ -8,7 +8,7 @@
  * — code blocks, lists, tool output. 1500 turns is not a stress test, it is a
  * fortnight of one project in one thread.
  *
- * Motion: a static fixture is not a chat page. Chhanni's response scanner is
+ * Motion: a static fixture is not a chat page. Scrim's response scanner is
  * driven by a MutationObserver, so against static HTML it never runs and a
  * measurement of "the extension on a long conversation" measures nothing at
  * all. Real pages stream a reply token by token, and most of them keep
@@ -20,7 +20,7 @@
  *   __ticker(ms)           adds and removes a node every `ms` forever, the
  *                          way an animated indicator does
  *
- * The composer is the shape Chhanni has to recognise: a textarea with
+ * The composer is the shape Scrim has to recognise: a textarea with
  * ChatGPT's own `#prompt-textarea` id and a Send button with an aria-label.
  * `window.__sent` records what the page would have transmitted.
  */

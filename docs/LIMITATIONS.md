@@ -1,4 +1,4 @@
-# What Chhanni does not do
+# What Scrim does not do
 
 Every security tool has a boundary. Most of them are vague about where it is,
 which is how a tool that catches 60% of leaks gets installed by someone who
@@ -13,7 +13,7 @@ and says how, or unfixed and says why.
 
 The one-line version:
 
-> **Chhanni is a local guardrail that reduces accidental disclosure to AI
+> **Scrim is a local guardrail that reduces accidental disclosure to AI
 > tools. It is not a DLP platform, it does not enforce anything, and it cannot
 > read a screenshot.**
 
@@ -106,7 +106,7 @@ browser and in Node, and it does both `deflate-raw` (ZIP) and `deflate`
 ### There is no OCR, and there will not be
 
 Text that exists only as pixels is not read. A screenshot of a dashboard, a
-photographed whiteboard, a scanned contract: Chhanni cannot see any of it.
+photographed whiteboard, a scanned contract: Scrim cannot see any of it.
 
 This is a decision, not an omission. Tesseract's WASM build plus one language
 model is several megabytes. Bundling it would roughly triple the package and
@@ -122,7 +122,7 @@ So instead:
 - and for JPEG and PNG, the warning comes with a fix — `stripImageMetadata()`
   drops APPn segments and ancillary chunks and copies the image data through
   untouched. The fixture photograph decodes as 16×16 before and after in
-  Chromium's own decoder, 572 bytes → 333, EXIF gone. `chhanni strip` does the
+  Chromium's own decoder, 572 bytes → 333, EXIF gone. `scrim strip` does the
   same from the command line.
 
 WebP, HEIC, AVIF and GIF interleave metadata with image data; a half-correct
@@ -135,7 +135,7 @@ A `.env` is its own text, so a redacted `.env` is still a `.env`.
 A `.docx` is a ZIP of XML parts held together by relationship ids, with styles,
 a content-types manifest and often revision history. Writing a placeholder into
 one part and re-zipping produces a file that opens differently, or does not
-open. Chhanni does not attempt it. What it offers instead is the extracted
+open. Scrim does not attempt it. What it offers instead is the extracted
 text, redacted, as a `.txt` beside the original name — and the panel says so,
 per file, before you press the button.
 
@@ -243,7 +243,7 @@ position map back to the original, which is real machinery and is recorded as
 
 *Fullwidth and confusable characters.* Same machinery, and lower value: this is
 a deliberate evasion rather than a format anybody's tooling produces, and the
-person Chhanni protects is not the person it would be fighting.
+person Scrim protects is not the person it would be fighting.
 
 *Compression.* A secret inside a gzip or zlib stream in pasted text is not
 read. Files are a different matter — a `.docx` is a ZIP and is extracted — but
@@ -305,7 +305,7 @@ Measured: names precision 97.8%, recall 100%, F1 98.9%. Addresses 100/100.
 
 ### The list is finite
 
-Chhanni ships with 23 AI sites in its manifest. On anything else it is inert —
+Scrim ships with 23 AI sites in its manifest. On anything else it is inert —
 including on whatever your organisation self-hosts, which is often exactly
 where the sensitive prompts go.
 
@@ -336,14 +336,14 @@ something typeable appears in it, so an ad slot costs almost nothing.
 
 **Closed shadow roots are not reachable.** Not by `composedPath`, not by
 `innerText`, not by any API available to an extension's isolated world. A
-composer inside one is invisible to Chhanni. That is the platform, not a bug to
+composer inside one is invisible to Scrim. That is the platform, not a bug to
 fix.
 
 ### Sites change
 
 ChatGPT, Claude, Gemini and the rest change their front ends frequently.
 Interception, composer detection, text insertion, attachment handling and
-response reading can all break without a line of Chhanni changing. React-
+response reading can all break without a line of Scrim changing. React-
 controlled textareas and ProseMirror editors have specific handling, and that
 handling depends on those libraries' behaviour continuing to be what it is.
 
@@ -704,12 +704,12 @@ user information in it.
 
 The whole policy went there, allowlist included — and the allowlist is the one
 field made entirely of strings somebody typed *because* they are sensitive.
-"Never treat this as a finding" is how you tell Chhanni about a customer's
+"Never treat this as a finding" is how you tell Scrim about a customer's
 email address, an internal codename, a shared test credential, a project whose
 name is not public. Every one of those was being replicated off the device by a
 product whose central claim is that nothing leaves it.
 
-**The claim was not false about Chhanni's own behaviour.** There is still no
+**The claim was not false about Scrim's own behaviour.** There is still no
 `fetch` in this codebase, no network permission in the manifest, and CI fails
 the build if a shipped module so much as references a network API. It was false
 about the outcome, which is the only thing anybody actually cares about, and
@@ -745,7 +745,7 @@ reads.
 
 The most dangerous belief a person can hold about this extension is *it is
 installed, therefore I am protected*. Everything else in this document is
-about the gap between what Chhanni claims and what it does; this section is
+about the gap between what Scrim claims and what it does; this section is
 about the one claim nobody could previously check.
 
 The popup can say which sites are on the list. That is a fact about
@@ -764,7 +764,7 @@ deliberately not conflated:
 |---|---|
 | the card appears at all | the content script is injected on this page |
 | the status says "waiting", not "still starting" | the engine finished loading |
-| "Chhanni stopped it" | the paste path intercepted a known credential |
+| "Scrim stopped it" | the paste path intercepted a known credential |
 
 **The value is `AKIAIOSFODNN7EXAMPLE`, which AWS publishes in its own
 documentation.** That is what makes this honest rather than reckless: if every
@@ -907,7 +907,7 @@ renderer's main thread, and on a busy page that thread is not available:
 Fifty-eight seconds — not of being wrong, because the holding listeners are
 attached long before and nothing leaks, but of a tool that answers every paste
 with *still starting, that was held*. Open a long conversation, paste a key, and
-Chhanni tells you to wait a minute. What a person actually does then is switch
+Scrim tells you to wait a minute. What a person actually does then is switch
 it off.
 
 Nothing can be done about a busy renderer. What can be done is to stop a policy
@@ -923,7 +923,7 @@ reported `critical` findings and nothing else, and the rule table says why that
 was too narrow: a Slack incoming webhook is `high`. So is a SendGrid key, a
 Twilio key, a Notion token, a Grafana token, an IBAN — twenty-one shapes that
 are unmistakably live credentials, every one of which a model can echo back
-into a conversation, and about every one of which Chhanni said nothing at all.
+into a conversation, and about every one of which Scrim said nothing at all.
 "Critical" is a severity ranking for your own outgoing message; it was never a
 definition of what matters in a reply. The scanner now reports `high` as well,
 minus three groups that would make it noise rather than signal: the ten
@@ -937,7 +937,7 @@ too: for text you did not write, a maybe is not worth interrupting you for.
 after the policy appears runs on the person's own settings until the managed
 read lands. Managed policy in practice tightens — a stricter mode, extra
 required detectors, an allowlist the person cannot edit — so that window is one
-where Chhanni may be less strict than the administrator intends, not one where
+where Scrim may be less strict than the administrator intends, not one where
 it is off.
 
 ---
@@ -953,7 +953,7 @@ capped too, at 120,000 characters of transcript that was already on screen.
 A cap is a limitation. A cap that fires silently is this product telling the
 same lie it exists to catch: *we stopped looking* rendered as *nothing found*.
 So each one records why it fired, and the popup says so on the tab it happened
-on — "this page is too large for Chhanni to read in full, so replies inside
+on — "this page is too large for Scrim to read in full, so replies inside
 custom elements are not being watched", and for a long thread, roughly how many
 words further up were never checked. The number is derived from the cursor
 rather than from the budget, so on a page too busy to spare an idle frame it
@@ -968,7 +968,7 @@ replies; the message in the composer is scanned in full.
 
 "Send as-is" always works. That is deliberate — a tool that cannot be
 overridden gets uninstalled, and an uninstalled tool catches nothing — but it
-means Chhanni is not a control you can point at in an audit.
+means Scrim is not a control you can point at in an audit.
 
 It does not stop a determined person from exfiltrating anything. It stops the
 accident: the paste nobody looked at closely, the attachment nobody opened, the

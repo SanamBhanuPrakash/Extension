@@ -1,7 +1,7 @@
 /**
  * Redaction.
  *
- * The product decision that matters: Chhanni redacts rather than blocks.
+ * The product decision that matters: Scrim redacts rather than blocks.
  * A blocker gets uninstalled the first time it stands between someone and
  * their deadline. A redactor lets the prompt through with the secret swapped
  * for a placeholder, which is almost always what the person actually wanted —

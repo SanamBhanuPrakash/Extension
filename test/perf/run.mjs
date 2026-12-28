@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * What it costs to have Chhanni on the page, and whether it still works there.
+ * What it costs to have Scrim on the page, and whether it still works there.
  *
  * Every other test in this repository asks whether the extension is correct
  * on a small page. None of them asks what it costs on a big one, and cost is
@@ -48,7 +48,7 @@ if (!chromium) { console.log(dim('perf: playwright is not installed; skipping.')
 
 function findBrowser() {
   const flag = process.argv.indexOf('--browser');
-  const want = (flag !== -1 ? process.argv[flag + 1] : process.env.CHHANNI_E2E_BROWSER || '').trim();
+  const want = (flag !== -1 ? process.argv[flag + 1] : process.env.SCRIM_E2E_BROWSER || '').trim();
   if (want && (want.includes('/') || want.includes('\\'))) return { executablePath: want };
   const roots = [process.env.PLAYWRIGHT_BROWSERS_PATH,
     join(process.env.HOME || '', '.cache', 'ms-playwright'), '/opt/pw-browsers', '/ms-playwright'].filter(Boolean);
@@ -125,7 +125,7 @@ async function measureMany(n, withExtension) {
 }
 const { conversation } = await import('./gen.mjs');
 
-const work = mkdtempSync(join(tmpdir(), 'chhanni-perf-'));
+const work = mkdtempSync(join(tmpdir(), 'scrim-perf-'));
 const EXT = join(work, 'ext');
 cpSync(join(root, 'dist', 'chrome'), EXT, { recursive: true });
 {
@@ -181,7 +181,7 @@ const REPLY = `Here is the configuration you asked for. Set AWS_ACCESS_KEY_ID=${
  *                    re-fires it, so every millisecond is one the product
  *                    added to the single action the user cares most about.
  *  noticeMs          how long a credential sits in a streamed reply before
- *                    Chhanni says so. There is no page to compare against —
+ *                    Scrim says so. There is no page to compare against —
  *                    an unguarded page never says anything — so this one is
  *                    derived from the machine instead.
  *
@@ -287,7 +287,7 @@ async function pageState(ctx) {
     return await opt.evaluate(async () => {
       const tabs = await chrome.tabs.query({ url: 'http://localhost/*' });
       if (!tabs.length) return null;
-      return chrome.tabs.sendMessage(tabs[0].id, { type: 'chhanni:page-state' });
+      return chrome.tabs.sendMessage(tabs[0].id, { type: 'scrim:page-state' });
     });
   } catch { return null; }
   finally {
@@ -325,7 +325,7 @@ async function measure(n, withExtension) {
     const wall = Date.now();
     const streaming = page.evaluate((t) => window.__stream(t, { chunk: 8, every: 20 }), REPLY);
     if (withExtension) {
-      const found = await page.waitForFunction(() => !!document.querySelector('.chhanni-notice[data-chhanni-kind="reply"]'),
+      const found = await page.waitForFunction(() => !!document.querySelector('.scrim-notice[data-scrim-kind="reply"]'),
         null, { timeout: 20000 }).then(() => true).catch(() => false);
       out.noticed = found;
       out.noticeMs = found ? Date.now() - wall : Infinity;
@@ -335,7 +335,7 @@ async function measure(n, withExtension) {
     await page.waitForTimeout(4000);                 // the debounce, and after
     out.streamBlockingMs = await blocking(page, s0, await now(page));
     if (withExtension) {
-      await page.evaluate(() => document.querySelectorAll('.chhanni-notice[data-chhanni-kind="reply"]').forEach((e) => e.remove()));
+      await page.evaluate(() => document.querySelectorAll('.scrim-notice[data-scrim-kind="reply"]').forEach((e) => e.remove()));
     }
 
     // ── paste, with the page in motion the way a real one is ───────────────
@@ -345,7 +345,7 @@ async function measure(n, withExtension) {
     const p0 = Date.now();
     await page.keyboard.press('ControlOrMeta+V');
     await page.waitForFunction(
-      withExtension ? () => !!document.querySelector('.chhanni-clean, .chhanni-panel')
+      withExtension ? () => !!document.querySelector('.scrim-clean, .scrim-panel')
                     : () => document.querySelector('#prompt-textarea').value.length > 0,
       null, { timeout: 15000 }).catch(() => { out.pasteTimedOut = true; });
     out.pasteMs = Date.now() - p0;
@@ -383,7 +383,7 @@ async function measure(n, withExtension) {
  * response scanner's debounce restarts on every mutation, so if anything
  * mutates more often than the debounce interval the scanner's timer is reset
  * forever and it never runs. This streams a reply carrying a credential while
- * an indicator ticks, and asks whether Chhanni ever says a word.
+ * an indicator ticks, and asks whether Scrim ever says a word.
  */
 async function starvation(n) {
   const { ctx, page, profile } = await open(n, true);
@@ -396,7 +396,7 @@ async function starvation(n) {
     // The cap scales with the throttle: on a page that already blocks four
     // seconds a second by itself, a fixed fifteen is a measurement of the
     // fixture. What is being tested is whether a pass ever runs, not when.
-    const noticed = await page.waitForFunction(() => !!document.querySelector('.chhanni-notice[data-chhanni-kind="reply"]'),
+    const noticed = await page.waitForFunction(() => !!document.querySelector('.scrim-notice[data-scrim-kind="reply"]'),
       null, { timeout: 15000 * THROTTLE }).then(() => true).catch(() => false);
     return { noticed, ms: Date.now() - t0 };
   } finally {

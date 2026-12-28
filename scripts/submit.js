@@ -155,7 +155,7 @@ try {
     { cwd: root, stdio: 'ignore' });
   execFileSync(process.execPath, ['scripts/package.js', '--verify', '--no-color'],
     { cwd: root, stdio: 'ignore' });
-  zip = join(root, 'dist', `chhanni-chrome-${pkg.version}.zip`);
+  zip = join(root, 'dist', `scrim-chrome-${pkg.version}.zip`);
   check('the package is byte-identical across two builds', true,
     `${(statSync(zip).size / 1024).toFixed(0)} KB`);
 } catch {
@@ -183,7 +183,7 @@ if (JSON_OUT) {
   } else {
     console.log(green('Every mechanical requirement is met.'));
     console.log(`\n${bold('Upload')}`);
-    console.log(`  ${dim('file')}         dist/chhanni-chrome-${pkg.version}.zip`);
+    console.log(`  ${dim('file')}         dist/scrim-chrome-${pkg.version}.zip`);
     console.log(`  ${dim('screenshots')}  ${shots.map((f) => `docs/store/${f}`).join('\n                ')}`);
     console.log(`  ${dim('tile')}         docs/store/promo-tile-440x280.png`);
     console.log(`\n${bold('Paste into the listing')}`);

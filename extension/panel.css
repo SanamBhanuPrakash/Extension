@@ -10,7 +10,7 @@
  * same translucent slab. An opaque card with one hairline and a layered
  * shadow reads as an object above the page, which is what it is.
  */
-.chhanni-panel {
+.scrim-panel {
   /*
    * Monochrome, and one signal.
    *
@@ -77,19 +77,19 @@
   transition: opacity .2s cubic-bezier(.32, .72, 0, 1),
               transform .32s cubic-bezier(.32, .72, 0, 1);
 }
-.chhanni-panel.chhanni-in { opacity: 1; transform: none; }
+.scrim-panel.scrim-in { opacity: 1; transform: none; }
 @media (prefers-reduced-motion: reduce) {
-  .chhanni-panel { transition: none; opacity: 1; transform: none; }
+  .scrim-panel { transition: none; opacity: 1; transform: none; }
 }
-.chhanni-panel * { box-sizing: border-box; }
+.scrim-panel * { box-sizing: border-box; }
 
 /* ── head ─────────────────────────────────────────────────────────────── */
-.chhanni-head {
+.scrim-head {
   display: flex; align-items: flex-start; gap: 12px;
   padding: 16px 16px 13px;
 }
-.chhanni-headtext { flex: 1; min-width: 0; }
-.chhanni-kicker {
+.scrim-headtext { flex: 1; min-width: 0; }
+.scrim-kicker {
   font: 500 10px/1 var(--c-sans); letter-spacing: .07em; text-transform: uppercase;
   color: var(--c-faint); margin-bottom: 8px;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -102,78 +102,78 @@
    invalid, and the reset's own `font-family: inherit` won — the headline
    silently rendered in the system sans while every screenshot of the panel
    looked correct, because the harness page sets a font of its own. */
-.chhanni-head h2 {
+.scrim-head h2 {
   display: block; margin: 0; padding: 0; border: 0;
   font-family: var(--c-sans);
   font-size: 15px; font-weight: 590; line-height: 1.35;
   letter-spacing: -.021em; color: var(--c-text); text-wrap: balance;
 }
-.chhanni-x {
+.scrim-x {
   all: unset; cursor: pointer; flex: none; margin: -2px -4px 0 0;
   width: 22px; height: 22px; border-radius: 6px; text-align: center;
   font-family: var(--c-sans); font-size: 15px; line-height: 22px; color: var(--c-faint);
   transition: color .15s ease, background .15s ease;
 }
-.chhanni-x:hover { color: var(--c-text); background: var(--c-sunken); }
-.chhanni-x:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 1px; }
+.scrim-x:hover { color: var(--c-text); background: var(--c-sunken); }
+.scrim-x:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 1px; }
 
 /* ── findings ─────────────────────────────────────────────────────────── */
 /* The only region allowed to scroll, so the buttons are always on screen. */
-.chhanni-found {
+.scrim-found {
   list-style: none; margin: 0; padding: 0;
   flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
   border-top: 1px solid var(--c-line);
 }
-.chhanni-found::-webkit-scrollbar { width: 10px; }
-.chhanni-found::-webkit-scrollbar-thumb {
+.scrim-found::-webkit-scrollbar { width: 10px; }
+.scrim-found::-webkit-scrollbar-thumb {
   background: var(--c-hairline); border-radius: 5px;
   border: 3px solid transparent; background-clip: content-box;
 }
 /* A scroll edge, so a cut row reads as "more below" rather than as a bug.
    Sticky inside the scroller, so it rides the bottom of the visible area and
    costs nothing when the list fits. */
-.chhanni-found::after {
+.scrim-found::after {
   content: ''; display: block; position: sticky; bottom: 0;
   height: 28px; margin-top: -28px; pointer-events: none;
   background: linear-gradient(to bottom, transparent, var(--c-surface));
 }
-.chhanni-found > li { padding: 11px 16px; }
-.chhanni-found > li + li { border-top: 1px solid var(--c-line); }
-.chhanni-row { display: flex; align-items: baseline; gap: 12px; }
-.chhanni-label {
+.scrim-found > li { padding: 11px 16px; }
+.scrim-found > li + li { border-top: 1px solid var(--c-line); }
+.scrim-row { display: flex; align-items: baseline; gap: 12px; }
+.scrim-label {
   font: 450 13px/1.45 var(--c-sans); letter-spacing: -.008em;
   flex: 1 1 auto; min-width: 0; color: var(--c-text);
 }
-.chhanni-ctx .chhanni-label { color: var(--c-muted); }
-.chhanni-count { font-style: normal; font-size: 11px; color: var(--c-faint); margin-left: 6px; }
+.scrim-ctx .scrim-label { color: var(--c-muted); }
+.scrim-count { font-style: normal; font-size: 11px; color: var(--c-faint); margin-left: 6px; }
 /* No pill. A grey box around every value put a border on each row of a list
    that already had rows, and turned evidence into furniture. */
 /* The value yields to the label, never the other way round.
    Without a ceiling, "Database URL with password" wrapped to two lines so
    that a masked string could keep its full width — the name of the thing
    losing room to the evidence for it. */
-.chhanni-row code {
+.scrim-row code {
   flex: 0 1 auto; min-width: 0; max-width: 46%;
   overflow: hidden; text-overflow: ellipsis;
   white-space: nowrap; direction: rtl; text-align: right;
   font: 400 11.5px/1.45 var(--c-mono); letter-spacing: -.01em;
   color: var(--c-faint);
 }
-.chhanni-note {
+.scrim-note {
   margin: 4px 0 0; font: 400 12px/1.5 var(--c-sans);
   color: var(--c-muted); max-width: 46ch;
 }
-.chhanni-more {
+.scrim-more {
   font: 400 12px/1.5 var(--c-sans); color: var(--c-faint);
   padding: 11px 16px; border-top: 1px solid var(--c-line);
 }
 
 /* ── actions ──────────────────────────────────────────────────────────── */
-.chhanni-actions {
+.scrim-actions {
   display: flex; gap: 8px; padding: 14px 16px 0;
   border-top: 1px solid var(--c-line); margin-top: -1px;
 }
-.chhanni-actions button {
+.scrim-actions button {
   all: unset; cursor: pointer; text-align: center;
   font-family: var(--c-sans); font-size: 13px; font-weight: 500; line-height: 1;
   letter-spacing: -.008em;
@@ -182,18 +182,18 @@
   transition: transform .1s cubic-bezier(.32,.72,0,1), background .14s ease,
               border-color .14s ease, opacity .14s ease;
 }
-.chhanni-actions button:active { transform: scale(.98); }
-.chhanni-actions button:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+.scrim-actions button:active { transform: scale(.98); }
+.scrim-actions button:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
 /* One solid button. Its weight is the whole hierarchy, so nothing else needs
    a fill and nothing else gets one. */
-.chhanni-actions button.chhanni-primary {
+.scrim-actions button.scrim-primary {
   background: var(--c-solid); color: var(--c-onsolid); flex: 1 1 auto;
 }
-.chhanni-actions button.chhanni-primary:hover { opacity: .88; }
-.chhanni-actions button.chhanni-ghost {
+.scrim-actions button.scrim-primary:hover { opacity: .88; }
+.scrim-actions button.scrim-ghost {
   color: var(--c-muted); border-color: var(--c-hairline); background: transparent;
 }
-.chhanni-actions button.chhanni-ghost:hover { color: var(--c-text); background: var(--c-sunken); }
+.scrim-actions button.scrim-ghost:hover { color: var(--c-text); background: var(--c-sunken); }
 
 /* The whole argument for the product, in one line under the button. Every
    other tool in this category blocks and leaves you to rewrite the message
@@ -201,15 +201,15 @@
    still works afterwards. It was nowhere in the interface. */
 /* The alternative transform, inside the sentence that explains it. Brass,
    because it is the instrument offering a choice rather than a warning. */
-.chhanni-swap {
+.scrim-swap {
   all: unset; cursor: pointer; font-family: var(--c-sans); color: var(--c-text);
   text-decoration: underline; text-underline-offset: 2px;
   text-decoration-color: var(--c-hairline);
   transition: text-decoration-color .15s ease;
 }
-.chhanni-swap:hover { text-decoration-color: currentColor; }
-.chhanni-swap:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; border-radius: 2px; }
-.chhanni-promise {
+.scrim-swap:hover { text-decoration-color: currentColor; }
+.scrim-swap:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; border-radius: 2px; }
+.scrim-promise {
   margin: 10px 0 0; padding: 0 16px;
   font: 400 12px/1.5 var(--c-sans); color: var(--c-muted); text-wrap: pretty;
 }
@@ -217,42 +217,42 @@
 /* Everything that answers a real question but is not the question being asked
    in the two seconds before Enter: what the provider receives, what could not
    be read, what happens to each file. Folded, never dropped. */
-.chhanni-detail { border-top: 0.5px solid var(--c-hairline); margin-top: 11px; }
-.chhanni-detail + .chhanni-detail { margin-top: 0; }
-.chhanni-detail > summary {
+.scrim-detail { border-top: 0.5px solid var(--c-hairline); margin-top: 11px; }
+.scrim-detail + .scrim-detail { margin-top: 0; }
+.scrim-detail > summary {
   cursor: pointer; list-style: none; padding: 9px 15px;
   font-size: 11.5px; font-weight: 510; color: var(--c-muted);
   display: flex; align-items: center; gap: 6px;
   transition: color .15s ease, background .15s ease;
 }
-.chhanni-detail > summary::-webkit-details-marker { display: none; }
-.chhanni-detail > summary::before {
+.scrim-detail > summary::-webkit-details-marker { display: none; }
+.scrim-detail > summary::before {
   content: ''; flex: none; width: 5px; height: 5px;
   border-right: 1.2px solid currentColor; border-bottom: 1.2px solid currentColor;
   transform: rotate(-45deg) translate(-1px, -1px);
   transition: transform .18s cubic-bezier(.32,.72,0,1);
 }
-.chhanni-detail[open] > summary::before { transform: rotate(45deg) translate(-1px, -1px); }
-.chhanni-detail > summary:hover { color: var(--c-text); background: var(--c-sunken); }
-.chhanni-detail > summary:focus-visible { outline: 2px solid var(--c-accent); outline-offset: -2px; }
-.chhanni-detail > :not(summary) { padding: 0 15px 11px; margin: 0; }
-.chhanni-sub { font-size: 11.5px; line-height: 1.5; color: var(--c-muted); }
-.chhanni-plain { list-style: none; }
-.chhanni-plain li {
+.scrim-detail[open] > summary::before { transform: rotate(45deg) translate(-1px, -1px); }
+.scrim-detail > summary:hover { color: var(--c-text); background: var(--c-sunken); }
+.scrim-detail > summary:focus-visible { outline: 2px solid var(--c-accent); outline-offset: -2px; }
+.scrim-detail > :not(summary) { padding: 0 15px 11px; margin: 0; }
+.scrim-sub { font-size: 11.5px; line-height: 1.5; color: var(--c-muted); }
+.scrim-plain { list-style: none; }
+.scrim-plain li {
   font-size: 11.5px; line-height: 1.5; color: var(--c-muted); padding: 1.5px 0;
 }
 
 /* ── tail ─────────────────────────────────────────────────────────────── */
-.chhanni-hint {
+.scrim-hint {
   padding: 12px 16px 14px;
   font: 400 11px/1 var(--c-sans); color: var(--c-faint);
 }
-.chhanni-hint kbd {
+.scrim-hint kbd {
   font: 450 10px/1 var(--c-mono);
   border: 1px solid var(--c-hairline); border-radius: 4px;
   padding: 3px 5px; color: var(--c-muted); background: transparent;
 }
-.chhanni-foot {
+.scrim-foot {
   padding: 11px 16px; border-top: 1px solid var(--c-line);
   font: 400 11px/1.45 var(--c-sans); color: var(--c-faint);
 }
@@ -269,9 +269,9 @@
  * scrolling and the panel never moves, on exactly the devices where nobody
  * would think to test.
  */
-.chhanni-head { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
-.chhanni-dragging .chhanni-head { cursor: grabbing; }
-.chhanni-dragging {
+.scrim-head { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.scrim-dragging .scrim-head { cursor: grabbing; }
+.scrim-dragging {
   /* Lifted while held, and never animated: a transition during a drag makes
      the panel lag the pointer, which reads as the page being slow. */
   transition: none !important;
@@ -283,16 +283,16 @@
 }
 /* The snap home. Short, and on a curve that decelerates hard, so it reads as
    the panel settling rather than sliding. */
-.chhanni-settling {
+.scrim-settling {
   transition: transform .24s cubic-bezier(.32, .72, 0, 1), box-shadow .2s ease;
 }
 @media (prefers-reduced-motion: reduce) {
-  .chhanni-settling { transition: none; }
+  .scrim-settling { transition: none; }
 }
 
 /* Six dots. Invisible until the pointer is in the header, because a control
    nobody needs most of the time should not be furniture the rest of it. */
-.chhanni-grab {
+.scrim-grab {
   all: unset; flex: none; cursor: grab; align-self: center;
   width: 14px; height: 18px; margin: 0 1px 0 -3px; border-radius: 4px;
   background-image: radial-gradient(currentColor 1px, transparent 1.1px);
@@ -300,40 +300,40 @@
   background-repeat: repeat;
   color: var(--c-faint); opacity: 0; transition: opacity .15s ease, color .15s ease;
 }
-.chhanni-panel:hover .chhanni-grab,
-.chhanni-grab:focus-visible { opacity: 1; }
-.chhanni-grab:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; color: var(--c-text); }
-.chhanni-dragging .chhanni-grab { opacity: 1; cursor: grabbing; }
+.scrim-panel:hover .scrim-grab,
+.scrim-grab:focus-visible { opacity: 1; }
+.scrim-grab:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; color: var(--c-text); }
+.scrim-dragging .scrim-grab { opacity: 1; cursor: grabbing; }
 
 /*
  * The resize grip sits at the corner pointing into the screen, because that
  * is the one that is never under the pointer when the panel is tucked into a
  * corner — and it is the direction the panel actually grows.
  */
-.chhanni-grip {
+.scrim-grip {
   all: unset; position: absolute; width: 16px; height: 16px;
   opacity: 0; transition: opacity .15s ease;
   touch-action: none;
 }
-.chhanni-panel:hover .chhanni-grip,
-.chhanni-grip:focus-visible { opacity: .5; }
-.chhanni-grip:hover { opacity: .9 !important; }
-.chhanni-grip:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 0; opacity: 1; }
-.chhanni-grip::after {
+.scrim-panel:hover .scrim-grip,
+.scrim-grip:focus-visible { opacity: .5; }
+.scrim-grip:hover { opacity: .9 !important; }
+.scrim-grip:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 0; opacity: 1; }
+.scrim-grip::after {
   content: ''; position: absolute; inset: 4px;
   border-top: 1.5px solid var(--c-faint); border-left: 1.5px solid var(--c-faint);
   border-radius: 2px 0 0 0;
 }
-.chhanni-panel[data-corner='br'] .chhanni-grip { top: 0; left: 0; cursor: nwse-resize; }
-.chhanni-panel[data-corner='bl'] .chhanni-grip { top: 0; right: 0; cursor: nesw-resize; }
-.chhanni-panel[data-corner='tr'] .chhanni-grip { bottom: 0; left: 0; cursor: nesw-resize; }
-.chhanni-panel[data-corner='tl'] .chhanni-grip { bottom: 0; right: 0; cursor: nwse-resize; }
-.chhanni-panel[data-corner='bl'] .chhanni-grip::after { border-left: 0; border-right: 1.5px solid var(--c-faint); border-radius: 0 2px 0 0; }
-.chhanni-panel[data-corner='tr'] .chhanni-grip::after { border-top: 0; border-bottom: 1.5px solid var(--c-faint); border-radius: 0 0 0 2px; }
-.chhanni-panel[data-corner='tl'] .chhanni-grip::after { border-top: 0; border-left: 0; border-bottom: 1.5px solid var(--c-faint); border-right: 1.5px solid var(--c-faint); border-radius: 0 0 2px 0; }
+.scrim-panel[data-corner='br'] .scrim-grip { top: 0; left: 0; cursor: nwse-resize; }
+.scrim-panel[data-corner='bl'] .scrim-grip { top: 0; right: 0; cursor: nesw-resize; }
+.scrim-panel[data-corner='tr'] .scrim-grip { bottom: 0; left: 0; cursor: nesw-resize; }
+.scrim-panel[data-corner='tl'] .scrim-grip { bottom: 0; right: 0; cursor: nwse-resize; }
+.scrim-panel[data-corner='bl'] .scrim-grip::after { border-left: 0; border-right: 1.5px solid var(--c-faint); border-radius: 0 2px 0 0; }
+.scrim-panel[data-corner='tr'] .scrim-grip::after { border-top: 0; border-bottom: 1.5px solid var(--c-faint); border-radius: 0 0 0 2px; }
+.scrim-panel[data-corner='tl'] .scrim-grip::after { border-top: 0; border-left: 0; border-bottom: 1.5px solid var(--c-faint); border-right: 1.5px solid var(--c-faint); border-radius: 0 0 2px 0; }
 
 @media (prefers-color-scheme: dark) {
-  .chhanni-panel {
+  .scrim-panel {
     --c-text: #ededef;
     --c-muted: #8b8b93;
     --c-faint: #5f5f67;
@@ -355,7 +355,7 @@
   
 /* The response notice: quieter than the panel, because the text has already
    arrived and there is nothing left to block — only something to know. */
-.chhanni-notice {
+.scrim-notice {
   position: fixed; right: 20px; bottom: 20px; z-index: 2147483646;
   display: flex; align-items: flex-start; gap: 9px;
   max-width: min(380px, calc(100vw - 40px));
@@ -369,37 +369,37 @@
   opacity: 0; transform: translateY(8px);
   transition: opacity .2s cubic-bezier(.32,.72,0,1), transform .3s cubic-bezier(.32,.72,0,1);
 }
-.chhanni-notice.chhanni-in { opacity: 1; transform: none; }
-.chhanni-notice-dot {
+.scrim-notice.scrim-in { opacity: 1; transform: none; }
+.scrim-notice-dot {
   width: 7px; height: 7px; border-radius: 50%; flex: none; margin-top: 6px;
   background: #b8690f; box-shadow: 0 0 0 3px rgba(184,105,15,.16);
 }
-.chhanni-notice-x {
+.scrim-notice-x {
   all: unset; cursor: pointer; color: #8b93a1; font-size: 15px;
   line-height: 1; padding: 1px 3px; border-radius: 5px; margin-left: 2px;
 }
-.chhanni-notice-x:hover { color: #11151c; background: rgba(9,14,22,.05); }
+.scrim-notice-x:hover { color: #11151c; background: rgba(9,14,22,.05); }
 @media (prefers-color-scheme: dark) {
-  .chhanni-notice {
+  .scrim-notice {
     color: #eef1f6; background: rgba(26, 30, 38, .82);
     border-color: rgba(255,255,255,.10);
     box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 10px 28px -8px rgba(0,0,0,.5);
   }
-  .chhanni-notice-dot { background: #f2a33c; box-shadow: 0 0 0 3px rgba(242,163,60,.18); }
-  .chhanni-notice-x:hover { color: #eef1f6; background: rgba(255,255,255,.07); }
+  .scrim-notice-dot { background: #f2a33c; box-shadow: 0 0 0 3px rgba(242,163,60,.18); }
+  .scrim-notice-x:hover { color: #eef1f6; background: rgba(255,255,255,.07); }
 }
-@media (prefers-reduced-motion: reduce) { .chhanni-notice { transition: none; opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .scrim-notice { transition: none; opacity: 1; transform: none; } }
 
 /* ── the alias action ───────────────────────────────────────────────────── */
-.chhanni-panel .chhanni-second {
+.scrim-panel .scrim-second {
   all: unset; box-sizing: border-box; cursor: pointer;
   font: 500 12.5px/1 'Inter var', ui-sans-serif, -apple-system, "Segoe UI", Roboto, sans-serif;
   letter-spacing: -0.005em; padding: 10px 13px; border-radius: 10px;
   color: var(--c-text); border: 0.5px solid var(--c-hairline); background: var(--c-inset);
   white-space: nowrap;
 }
-.chhanni-panel .chhanni-second:hover { background: var(--c-sunken); }
-.chhanni-panel .chhanni-second:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
+.scrim-panel .scrim-second:hover { background: var(--c-sunken); }
+.scrim-panel .scrim-second:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; }
 
 /* ── what the model will receive ────────────────────────────────────────── */
 
@@ -410,7 +410,7 @@
  * get checked?" — and a surface that answers it louder than that would be
  * noise on every paste.
  */
-.chhanni-clean {
+.scrim-clean {
   position: fixed; right: 20px; bottom: 20px; z-index: 2147483646;
   display: flex; align-items: center; gap: 8px;
   box-sizing: border-box; padding: 8px 14px 8px 11px;
@@ -424,23 +424,23 @@
   transition: opacity .2s cubic-bezier(.32,.72,0,1), transform .3s cubic-bezier(.32,.72,0,1);
   pointer-events: none;
 }
-.chhanni-clean.chhanni-in { opacity: 1; transform: none; }
-.chhanni-clean-tick { color: #1a7f4b; font-size: 12px; line-height: 1; }
-.chhanni-clean-partial .chhanni-clean-tick { color: #b8690f; }
+.scrim-clean.scrim-in { opacity: 1; transform: none; }
+.scrim-clean-tick { color: #1a7f4b; font-size: 12px; line-height: 1; }
+.scrim-clean-partial .scrim-clean-tick { color: #b8690f; }
 @media (prefers-color-scheme: dark) {
-  .chhanni-clean {
+  .scrim-clean {
     color: #eef1f6; background: rgba(26, 30, 38, .82);
     border-color: rgba(255,255,255,.10);
     box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 8px 22px -8px rgba(0,0,0,.5);
   }
-  .chhanni-clean-tick { color: #5ed69b; }
-  .chhanni-clean-partial .chhanni-clean-tick { color: #f0b054; }
+  .scrim-clean-tick { color: #5ed69b; }
+  .scrim-clean-partial .scrim-clean-tick { color: #f0b054; }
   @media (prefers-reduced-motion: reduce) {
-  .chhanni-clean { transition: none; }
+  .scrim-clean { transition: none; }
 }
 @media (forced-colors: active) {
-  .chhanni-clean { border: 1px solid CanvasText; background: Canvas; color: CanvasText; forced-color-adjust: none; }
-  .chhanni-panel .chhanni-second { border: 1px solid ButtonText; }
+  .scrim-clean { border: 1px solid CanvasText; background: Canvas; color: CanvasText; forced-color-adjust: none; }
+  .scrim-panel .scrim-second { border: 1px solid ButtonText; }
 }
 
 /* ───────────────────────────────────────────────── the self-test card
@@ -456,7 +456,7 @@
  * better reviewer than reading the stylesheet was. Top-left also keeps it
  * clear of the panel, which is bottom-right, so both can be read at once.
  */
-.chhanni-selftest {
+.scrim-selftest {
   position: fixed; left: 20px; top: 20px; z-index: 2147483646;
   width: min(360px, calc(100vw - 40px));
   box-sizing: border-box; padding: 14px 15px;
@@ -467,43 +467,43 @@
   border-radius: 16px;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 10px 28px -10px rgba(9,14,22,.24);
 }
-.chhanni-selftest-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 7px; }
-.chhanni-selftest-head b { font-weight: 590; font-size: 13px; }
-.chhanni-selftest-head .chhanni-notice-x { margin-left: auto; }
-.chhanni-selftest p { margin: 0 0 9px; }
-.chhanni-selftest-row { display: flex; align-items: center; gap: 7px; margin: 0 0 10px; }
-.chhanni-selftest-value {
+.scrim-selftest-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 7px; }
+.scrim-selftest-head b { font-weight: 590; font-size: 13px; }
+.scrim-selftest-head .scrim-notice-x { margin-left: auto; }
+.scrim-selftest p { margin: 0 0 9px; }
+.scrim-selftest-row { display: flex; align-items: center; gap: 7px; margin: 0 0 10px; }
+.scrim-selftest-value {
   flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap;
   font: 400 11px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace;
   padding: 6px 8px; border-radius: 8px;
   background: rgba(9, 14, 22, .05);
   user-select: all;
 }
-.chhanni-selftest-copy {
+.scrim-selftest-copy {
   font: inherit; font-size: 11.5px; font-weight: 510; cursor: pointer;
   flex: none; padding: 6px 10px; border-radius: 8px;
   border: 0.5px solid rgba(9, 14, 22, .14); background: rgba(255,255,255,.7); color: inherit;
 }
-.chhanni-selftest-copy:hover { background: #fff; }
-.chhanni-selftest-status { margin: 0; font-size: 12px; font-weight: 510; }
-.chhanni-selftest-wait { color: #5b6472; font-weight: 400; }
-.chhanni-selftest-ok { color: #1a7f4b; }
-.chhanni-selftest-bad { color: #b4232a; }
+.scrim-selftest-copy:hover { background: #fff; }
+.scrim-selftest-status { margin: 0; font-size: 12px; font-weight: 510; }
+.scrim-selftest-wait { color: #5b6472; font-weight: 400; }
+.scrim-selftest-ok { color: #1a7f4b; }
+.scrim-selftest-bad { color: #b4232a; }
 @media (prefers-color-scheme: dark) {
-  .chhanni-selftest {
+  .scrim-selftest {
     color: #eef1f6; background: rgba(26, 30, 38, .86);
     border-color: rgba(255,255,255,.10);
     box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 10px 28px -10px rgba(0,0,0,.55);
   }
-  .chhanni-selftest-value { background: rgba(255,255,255,.07); }
-  .chhanni-selftest-copy { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.14); }
-  .chhanni-selftest-copy:hover { background: rgba(255,255,255,.14); }
-  .chhanni-selftest-wait { color: #9aa4b2; }
-  .chhanni-selftest-ok { color: #5ed69b; }
-  .chhanni-selftest-bad { color: #ff8a8f; }
+  .scrim-selftest-value { background: rgba(255,255,255,.07); }
+  .scrim-selftest-copy { background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.14); }
+  .scrim-selftest-copy:hover { background: rgba(255,255,255,.14); }
+  .scrim-selftest-wait { color: #9aa4b2; }
+  .scrim-selftest-ok { color: #5ed69b; }
+  .scrim-selftest-bad { color: #ff8a8f; }
   @media (forced-colors: active) {
-  .chhanni-selftest { border: 1px solid CanvasText; background: Canvas; color: CanvasText; forced-color-adjust: none; }
-  .chhanni-selftest-copy { border: 1px solid ButtonText; }
+  .scrim-selftest { border: 1px solid CanvasText; background: Canvas; color: CanvasText; forced-color-adjust: none; }
+  .scrim-selftest-copy { border: 1px solid ButtonText; }
 }
 
 /* ───────────────────────────── the outbound text, not a description of it
@@ -514,7 +514,7 @@
  * Nothing here can carry a secret: every value that made this panel appear has
  * already been replaced in the string being shown.
  */
-.chhanni-preview {
+.scrim-preview {
   margin: 8px 0 0; padding: 8px 9px; border-radius: 9px;
   background: var(--c-inset, rgba(255, 255, 255, .6));
   border: 0.5px solid var(--c-hairline);
@@ -522,17 +522,17 @@
   color: var(--c-muted);
   max-height: 128px; overflow-y: auto; overflow-wrap: anywhere;
 }
-.chhanni-preview-line + .chhanni-preview-line { margin-top: 5px; }
-.chhanni-preview-token {
+.scrim-preview-line + .scrim-preview-line { margin-top: 5px; }
+.scrim-preview-token {
   background: rgba(26, 127, 75, .14); color: #126b3d;
   border-radius: 4px; padding: 1px 3px; font-weight: 510;
 }
-.chhanni-preview-more { margin-top: 5px; color: var(--c-faint); font-style: italic; }
+.scrim-preview-more { margin-top: 5px; color: var(--c-faint); font-style: italic; }
 @media (prefers-color-scheme: dark) {
-  .chhanni-preview { background: rgba(255, 255, 255, .05); }
-  .chhanni-preview-token { background: rgba(94, 214, 155, .18); color: #7fe0ab; }
+  .scrim-preview { background: rgba(255, 255, 255, .05); }
+  .scrim-preview-token { background: rgba(94, 214, 155, .18); color: #7fe0ab; }
 }
 @media (forced-colors: active) {
-  .chhanni-preview { border: 1px solid CanvasText; }
-  .chhanni-preview-token { border: 1px solid CanvasText; forced-color-adjust: none; }
+  .scrim-preview { border: 1px solid CanvasText; }
+  .scrim-preview-token { border: 1px solid CanvasText; forced-color-adjust: none; }
 }

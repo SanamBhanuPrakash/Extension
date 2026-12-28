@@ -55,14 +55,14 @@ shapes the design more than any attacker does:
 alternative (insert, then clean up) leaves the secret in the host app's state
 tree and any draft autosave, however briefly.
 
-### T2 — The host page reads what Chhanni found
+### T2 — The host page reads what Scrim found
 
 *Mitigated by the platform.* Content scripts run in an isolated JavaScript
 world; the page cannot reach the engine's variables or the findings array. The
 panel is in the shared DOM, so the page can *see* the rendered masked previews —
 which is why only masked previews are ever rendered.
 
-### T3 — Chhanni itself exfiltrates
+### T3 — Scrim itself exfiltrates
 
 *Mitigated structurally, and tested.* The manifest requests exactly one
 permissions: `storage`, for your settings, and `scripting`, used only when you
@@ -163,7 +163,7 @@ matched on the device and never appear in the published package.
 
 ## Explicitly out of scope
 
-Each of these is a real way to leak that Chhanni does not address. They are
+Each of these is a real way to leak that Scrim does not address. They are
 listed so nobody mistakes the tool for more than it is.
 
 | Not covered | Why |
@@ -172,7 +172,7 @@ listed so nobody mistakes the tool for more than it is.
 | **Closed shadow roots** | Open ones are handled through `composedPath()` and a capped sweep for response text. A closed root is unreachable by any API an isolated world has. |
 | **Sites with no granted permission** | Composer detection is by shape rather than by hostname, so a product that ships after this version still works — but only where the user has granted access. The popup now states which of three states the current tab is in and offers to extend coverage to a site the person adds; the extension still cannot widen its own reach unasked. |
 | **A determined user** | "Send as-is" exists on purpose. This is a guardrail, not a DLP control, and it should not be sold as one. |
-| **Other extensions** | An extension with broader permissions can read the page and the composer. Chhanni cannot defend that boundary. |
+| **Other extensions** | An extension with broader permissions can read the page and the composer. Scrim cannot defend that boundary. |
 | **The provider itself** | Once redacted text is sent, what the provider does with it is their policy, not this tool's. |
 
 Two entries left this table in this version. **Semantic leaks** — "we are
@@ -186,7 +186,7 @@ needs no keyword at all. Neither is *solved*; both are better than silent, and
 
 ## Residual risk, stated plainly
 
-Chhanni reduces the probability that a credential reaches a chat box. It does
+Scrim reduces the probability that a credential reaches a chat box. It does
 not reduce it to zero, and it does not make an organisation compliant with
 anything. The honest claim is narrower than the category usually sells: it
 catches the common formats, it proves twenty-eight of them arithmetically, it

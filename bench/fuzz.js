@@ -205,7 +205,7 @@ if (replay !== null) {
   process.exit(0);
 }
 
-console.log(bold('\nChhanni fuzz — hostile input against the parsers'));
+console.log(bold('\nScrim fuzz — hostile input against the parsers'));
 console.log(dim(`${seeds.length} fixtures · ${cases.toLocaleString()} mutations from seed ${startSeed} · ${handBuilt().length} hand-built\n`));
 
 for (const one of handBuilt()) {

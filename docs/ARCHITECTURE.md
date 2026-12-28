@@ -22,7 +22,7 @@ rather than a quiet one.
                  │                       │
          ┌───────▼────────┐      ┌───────▼────────┐
          │ browser        │      │ CLI            │
-         │ extension      │      │ bin/chhanni.js │
+         │ extension      │      │ bin/scrim.js │
          └───────┬────────┘      └───────┬────────┘
                  │                       │
                  └───────┬───────────────┘
@@ -233,8 +233,8 @@ took 800 KB from 5,156 ms to 431 ms.
 | Extension — in-page | `extension/content.js` | `await import(chrome.runtime.getURL('engine/detect.js'))` |
 | Extension — popup | `extension/popup.js` | direct ESM import (extension page, same origin) |
 | Extension — settings | `extension/options.js` | direct ESM import |
-| CLI | `bin/chhanni.js` | direct ESM import from `../src/` |
-| Library | `src/index.js` | `import { scan, redact } from 'chhanni'` |
+| CLI | `bin/scrim.js` | direct ESM import from `../src/` |
+| Library | `src/index.js` | `import { scan, redact } from 'scrim'` |
 
 `extension/engine/` is a **copy** of `src/`, produced by
 `scripts/build-extension.js` and excluded from version control. One source of
@@ -301,7 +301,7 @@ pickers are intercepted in the capture phase alongside paste and submit:
         ▼
   panel
         ├── findings, as for a paste
-        ├── "What Chhanni could not read", naming each file and why
+        ├── "What Scrim could not read", naming each file and why
         └── what the button will do, per file, before it does it
         │
         ▼

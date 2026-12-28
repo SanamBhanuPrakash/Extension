@@ -8,7 +8,7 @@
  * received nothing" are different claims, and the gap between them is where a
  * provider's own editor lives: a React textarea with internal state, a
  * ProseMirror document model, a composer that re-renders from a store a
- * moment after Chhanni wrote to the DOM.
+ * moment after Scrim wrote to the DOM.
  *
  * So this harness drives the real products with your own logged-in profile and
  * watches the network. The assertion is on the **request body the provider's
@@ -23,7 +23,7 @@
  * or the long form, which is the same thing:
  *
  *   node scripts/build.js
- *   node test/provider/run.mjs --profile ~/.chhanni-test-profile --matrix docs/PROVIDERS.md
+ *   node test/provider/run.mjs --profile ~/.scrim-test-profile --matrix docs/PROVIDERS.md
  *
  * The first run opens a visible browser, puts each provider in its own tab,
  * says which ones you are signed in to, and **waits** while you sign in to
@@ -74,7 +74,7 @@ const arg = (name, fallback = null) => {
 
 const SENTINEL = ['AKIA', 'IOSFODNN7', 'EXAMPLE'].join('');
 const MESSAGE = `Please review this config: AWS_ACCESS_KEY_ID=${SENTINEL}`;
-// The control. Deliberately something Chhanni has no reason to stop, so a
+// The control. Deliberately something Scrim has no reason to stop, so a
 // silent wire means the harness cannot see this provider rather than that the
 // extension did its job.
 const CONTROL = 'What is the capital of France? Answer in one word.';
@@ -271,7 +271,7 @@ async function firstOf(page, selectors, what) {
  * Everything the provider's own code put on the wire, while `fn` ran.
  *
  * Request bodies only. This is the measurement: not the composer, not the
- * panel, not what Chhanni believes. If the sentinel is in here, it left.
+ * panel, not what Scrim believes. If the sentinel is in here, it left.
  */
 async function watchWire(page, isApi, fn) {
   const bodies = [];
@@ -299,7 +299,7 @@ async function watchWire(page, isApi, fn) {
  * It does **not** mean "no request contained the sentinel". The first version
  * of this file computed exactly that — `bodies.some(has sentinel) ? LEAKED :
  * held` — which turns zero observed requests into a pass. Zero requests has
- * at least seven causes and only one of them is Chhanni working: the send
+ * at least seven causes and only one of them is Scrim working: the send
  * never happened, the composer selector missed, the send button selector
  * missed, the API predicate did not recognise the endpoint, the provider
  * changed transport, the click landed on the wrong element, or the account
@@ -505,7 +505,7 @@ for (const provider of chosen) {
       await page.locator(composer).click();
       await page.keyboard.press('ControlOrMeta+V');
       await page.waitForTimeout(1500);
-      // Send whatever is there now. If Chhanni held the paste there is
+      // Send whatever is there now. If Scrim held the paste there is
       // nothing to send and this is a no-op, which `certify` reads correctly
       // because the control proved the wire is observable.
       await page.locator(send).click({ timeout: 5000 }).catch(() => {});

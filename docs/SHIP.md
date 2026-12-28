@@ -6,7 +6,7 @@ idea; everything here is a step somebody has to take.
 
 ## The promise, frozen
 
-> Before sensitive text reaches an AI website, Chhanni finds it on your
+> Before sensitive text reaches an AI website, Scrim finds it on your
 > machine and either tells you, replaces it, or stops the send — according to
 > a setting you control.
 
@@ -76,7 +76,7 @@ compliance between releases without something going red.
 1. Chrome Web Store developer account — $5, one time, [here](https://chrome.google.com/webstore/devconsole).
 2. Publish `PRIVACY.md` at a stable URL. GitHub Pages on this repo is enough;
    the listing form requires a link, not a PDF.
-3. Upload `dist/chhanni-chrome-0.4.0.zip`. Paste the copy from
+3. Upload `dist/scrim-chrome-0.4.0.zip`. Paste the copy from
    `docs/PUBLISHING.md` §Listing copy, the screenshots from `docs/store/`.
 4. Permission justifications — two, both already written in
    `docs/PUBLISHING.md`: `storage` keeps your settings, `scripting` registers

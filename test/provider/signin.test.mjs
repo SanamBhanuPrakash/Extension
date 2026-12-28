@@ -45,7 +45,7 @@ const PAGES = {
 
 /** A providers.json pointing at file:// fixtures, and a scratch profile. */
 function fixture(which) {
-  const dir = mkdtempSync(join(tmpdir(), 'chhanni-signin-'));
+  const dir = mkdtempSync(join(tmpdir(), 'scrim-signin-'));
   for (const [name, html] of Object.entries(PAGES)) writeFileSync(join(dir, `${name}.html`), html);
   const list = join(dir, 'providers.json');
   writeFileSync(list, JSON.stringify(which.map((w) => ({

@@ -90,7 +90,7 @@ export async function extractDocument(bytes, filename = '') {
           status: metaText ? 'metadata' : 'opaque',
           text: metaText,
           metadata: meta,
-          reason: 'This PDF is a scan — its pages are images, so there is no text to read. Chhanni does not do OCR.',
+          reason: 'This PDF is a scan — its pages are images, so there is no text to read. Scrim does not do OCR.',
           note: meta.author ? `Its properties name ${meta.author}.` : null,
         };
       }
@@ -137,7 +137,7 @@ export async function extractDocument(bytes, filename = '') {
       return {
         ...base,
         status: 'opaque',
-        reason: 'This is an archive. Chhanni does not open archives to inspect what is inside.',
+        reason: 'This is an archive. Scrim does not open archives to inspect what is inside.',
       };
     }
 
@@ -145,7 +145,7 @@ export async function extractDocument(bytes, filename = '') {
       return {
         ...base,
         status: 'opaque',
-        reason: 'This is a pre-2007 Office file (.doc, .xls, .ppt). Its format is a binary container Chhanni does not read. Saving it as .docx, .xlsx or .pptx makes it readable.',
+        reason: 'This is a pre-2007 Office file (.doc, .xls, .ppt). Its format is a binary container Scrim does not read. Saving it as .docx, .xlsx or .pptx makes it readable.',
       };
     }
 
@@ -167,7 +167,7 @@ export async function extractDocument(bytes, filename = '') {
         gps: image?.gps || null,
         strippable: summary ? canStripMetadata(bytes) : false,
         note: summary,
-        reason: `Chhanni reads ${name} metadata but not the pixels — there is no OCR, so text inside the image is not seen. Check it yourself before sending.`,
+        reason: `Scrim reads ${name} metadata but not the pixels — there is no OCR, so text inside the image is not seen. Check it yourself before sending.`,
       };
     }
 
@@ -178,7 +178,7 @@ export async function extractDocument(bytes, filename = '') {
     return {
       ...base,
       status: 'opaque',
-      reason: `Chhanni does not read ${name}s.`,
+      reason: `Scrim does not read ${name}s.`,
     };
   } catch (err) {
     // The catch that keeps a malformed attachment from taking the page down

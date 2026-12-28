@@ -139,7 +139,7 @@ if (migrated.includes('allow') || migrationFailed) {
   const note = $('migratedNote');
   // Two different pieces of news, and the second one is not good news.
   note.textContent = migrationFailed
-    ? 'Your allowlist was previously synchronised to your other browsers, and Chhanni '
+    ? 'Your allowlist was previously synchronised to your other browsers, and Scrim '
       + `tried to move it to this device only \u2014 but ${migrationFailed}. It is still `
       + 'being replicated. Clearing the list here and re-entering it will remove the '
       + 'synchronised copy.'

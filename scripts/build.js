@@ -97,7 +97,7 @@ const gecko = JSON.parse(JSON.stringify(base));
 // use beyond chrome.* itself, which Firefox aliases.
 gecko.browser_specific_settings = {
   gecko: {
-    id: 'chhanni@sanambhanuprakash.github.io',
+    id: 'scrim@sanambhanuprakash.github.io',
     strict_min_version: '128.0',
   },
 };
@@ -107,9 +107,9 @@ gecko.browser_specific_settings = {
 writeFileSync(join(firefoxDir, 'manifest.json'), JSON.stringify(gecko, null, 2) + '\n');
 
 const kb = (n) => `${(n / 1024).toFixed(0)} KB`;
-console.log(`chhanni: ${modules} engine modules -> extension/engine/`);
-console.log(`chhanni: dist/chrome   ${kb(dirSize(chromeDir))}   (Chrome, Edge, Brave, Opera, Arc)`);
-console.log(`chhanni: dist/firefox  ${kb(dirSize(firefoxDir))}   (Firefox, Firefox for Android)`);
+console.log(`scrim: ${modules} engine modules -> extension/engine/`);
+console.log(`scrim: dist/chrome   ${kb(dirSize(chromeDir))}   (Chrome, Edge, Brave, Opera, Arc)`);
+console.log(`scrim: dist/firefox  ${kb(dirSize(firefoxDir))}   (Firefox, Firefox for Android)`);
 console.log('\nPackage for upload:');
 console.log('  node scripts/package.js');
 console.log('\nNot `zip -r`: that embeds the clock, so the same commit produces');

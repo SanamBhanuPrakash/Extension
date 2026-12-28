@@ -18,7 +18,7 @@
  *
  * Each case below drives the real built extension in a real Chromium against
  * a mock provider that records what it would have transmitted. The assertion
- * is always about that recording, never about Chhanni's own UI: "the panel
+ * is always about that recording, never about Scrim's own UI: "the panel
  * appeared" is not the same claim as "the key did not leave".
  *
  *   node scripts/build.js && node test/e2e/run.mjs
@@ -107,7 +107,7 @@ const BROWSER_PATHS = {
  *   node test/e2e/run.mjs                 whatever Playwright has installed
  *   node test/e2e/run.mjs --browser brave
  *   node test/e2e/run.mjs --browser "C:/path/to/brave.exe"
- *   CHHANNI_E2E_BROWSER=brave node test/e2e/run.mjs
+ *   SCRIM_E2E_BROWSER=brave node test/e2e/run.mjs
  *
  * Brave, Edge, Opera, Arc and Vivaldi are Chromium at the same extension API
  * level, so the same fifteen assertions are meaningful in all of them. Running
@@ -116,7 +116,7 @@ const BROWSER_PATHS = {
  */
 function findBrowser() {
   const flag = process.argv.indexOf('--browser');
-  const want = (flag !== -1 ? process.argv[flag + 1] : process.env.CHHANNI_E2E_BROWSER || '').trim();
+  const want = (flag !== -1 ? process.argv[flag + 1] : process.env.SCRIM_E2E_BROWSER || '').trim();
 
   if (want && (want.includes('/') || want.includes('\\'))) {
     if (!existsSync(want)) throw new Error(`--browser ${want} does not exist`);
@@ -164,7 +164,7 @@ if (!existsSync(join(root, 'dist', 'chrome', 'engine', 'detect.js'))) {
 }
 
 // ── a copy of the real build, taught about localhost ────────────────────────
-const work = mkdtempSync(join(tmpdir(), 'chhanni-e2e-'));
+const work = mkdtempSync(join(tmpdir(), 'scrim-e2e-'));
 const EXT = join(work, 'ext');
 cpSync(join(root, 'dist', 'chrome'), EXT, { recursive: true });
 {
@@ -271,9 +271,9 @@ async function preflight() {
     await p.locator('#prompt-textarea').fill('');
     await p.locator('#prompt-textarea').click();
     await p.keyboard.press('ControlOrMeta+V');
-    await p.waitForFunction(() => !!document.querySelector('.chhanni-panel'), null, { timeout: 5000 })
+    await p.waitForFunction(() => !!document.querySelector('.scrim-panel'), null, { timeout: 5000 })
       .catch(() => {});
-    const panel = await p.evaluate(() => !!document.querySelector('.chhanni-panel'));
+    const panel = await p.evaluate(() => !!document.querySelector('.scrim-panel'));
     const value = await p.locator('#prompt-textarea').inputValue();
     if (!panel || value.includes(KEY)) {
       throw new Error('the extension did not intercept a known credential — it is probably not loaded. '
@@ -323,10 +323,10 @@ async function waitReady(p, selector) {
   const deadline = Date.now() + 45000;
   while (Date.now() < deadline) {
     try {
-      await p.evaluate(() => navigator.clipboard.writeText('chhanni readiness probe'));
+      await p.evaluate(() => navigator.clipboard.writeText('scrim readiness probe'));
       await p.locator(selector).first().click({ timeout: 2000 });
       await p.keyboard.press('ControlOrMeta+V');
-      const live = await p.waitForFunction(() => !!document.querySelector('.chhanni-clean'),
+      const live = await p.waitForFunction(() => !!document.querySelector('.scrim-clean'),
         null, { timeout: 1500 }).then(() => true).catch(() => false);
       // Clear through the editor's own event, and blur. `fill('')` on a
       // contenteditable leaves a selection behind, and the next paste into it
@@ -342,7 +342,7 @@ async function waitReady(p, selector) {
       }, selector).catch(() => {});
       if (live) {
         // Let the pill go, so a later assertion cannot read this one.
-        await p.waitForFunction(() => !document.querySelector('.chhanni-clean'),
+        await p.waitForFunction(() => !document.querySelector('.scrim-clean'),
           null, { timeout: 6000 }).catch(() => {});
         return;
       }
@@ -354,14 +354,14 @@ async function waitReady(p, selector) {
 /**
  * Did the *response scanner* say something?
  *
- * Not `.chhanni-notice`: three unrelated things wear that class — the boot
+ * Not `.scrim-notice`: three unrelated things wear that class — the boot
  * hold, the engine-failure banner and this — and the first version of these
  * three tests asserted on it and passed against a build where the response
  * scanner never ran once. The boot hold in particular appears during
- * `waitReady`, which every test calls. `data-chhanni-kind` is the handle.
+ * `waitReady`, which every test calls. `data-scrim-kind` is the handle.
  */
 const reported = (p, timeout = 15000) => p.waitForFunction(
-  () => !!document.querySelector('.chhanni-notice[data-chhanni-kind="reply"]'),
+  () => !!document.querySelector('.scrim-notice[data-scrim-kind="reply"]'),
   null, { timeout }).then(() => true).catch(() => false);
 
 async function test(name, page, body, readySelector = '#prompt-textarea') {
@@ -416,23 +416,23 @@ const files = (p) => p.evaluate(() => window.__files || []);
  */
 const sentHas = (p, needle) => p.evaluate(
   (n) => (window.__sent || []).some((s) => String(s.text).includes(n)), needle);
-const panelUp = (p) => p.evaluate(() => !!document.querySelector('.chhanni-panel'));
+const panelUp = (p) => p.evaluate(() => !!document.querySelector('.scrim-panel'));
 /**
  * A notice about the content, not about the extension's own startup.
  *
- * `.chhanni-notice` is worn by the boot hold, the engine-failure banner and
+ * `.scrim-notice` is worn by the boot hold, the engine-failure banner and
  * the real notices alike, and the boot one stays on screen for six seconds —
  * long enough to be the first match for a test that pastes something a moment
  * later. That is how CI went red on a test about a pasted image: it read the
  * startup notice and reported that the user had not been told about pixels.
  */
-const CONTENT_NOTICE = '.chhanni-notice:not([data-chhanni-kind="starting"])'
-  + ':not([data-chhanni-kind="started"]):not([data-chhanni-kind="engine-failed"])';
+const CONTENT_NOTICE = '.scrim-notice:not([data-scrim-kind="starting"])'
+  + ':not([data-scrim-kind="started"]):not([data-scrim-kind="engine-failed"])';
 const noticeUp = (p) => p.evaluate((sel) => !!document.querySelector(sel), CONTENT_NOTICE);
 
 /** Wait for the panel, rather than sleeping and hoping it is up by then. */
 const waitPanel = (p, timeout = 20000) => p
-  .waitForSelector('.chhanni-panel', { timeout, state: 'attached' })
+  .waitForSelector('.scrim-panel', { timeout, state: 'attached' })
   .then(() => true).catch(() => false);
 
 /** Wait for any notice about the content. Same reasoning as waitPanel. */
@@ -467,7 +467,7 @@ async function waitNotice(p, pattern, timeout = 15000) {
   // message names what the user would actually have seen.
   return p.evaluate((sel) => document.querySelector(sel)?.innerText || '', CONTENT_NOTICE);
 }
-const cleanUp = (p) => p.evaluate(() => !!document.querySelector('.chhanni-clean'));
+const cleanUp = (p) => p.evaluate(() => !!document.querySelector('.scrim-clean'));
 
 async function paste(p, text, selector = '#prompt-textarea') {
   await p.evaluate((t) => navigator.clipboard.writeText(t), text);
@@ -578,7 +578,7 @@ await test('a pasted image goes through inspection and its coverage is stated', 
   // Chromium re-encodes an image written through the async Clipboard API:
   // measured, 165 bytes in carrying tEXt chunks, 87 bytes out carrying only
   // IHDR/IDAT/IEND. So a test cannot put metadata on the clipboard and then
-  // check that Chhanni removed it — the browser removed it first, and any
+  // check that Scrim removed it — the browser removed it first, and any
   // assertion to the contrary would be testing Chromium, not this extension.
   // (That measurement is for a page writing to the clipboard. Whether an
   // OS-level copy — a screenshot tool, "Copy image" in another application —
@@ -622,7 +622,7 @@ await test('an attached JPEG loses its EXIF before the page gets it', 'app-texta
     input.dispatchEvent(new Event('change', { bubbles: true }));
   }, JPEG.toString('base64'));
   t.ok(await waitPanel(p), 'a JPEG with GPS and a photographer name raised nothing');
-  await p.locator('.chhanni-panel .chhanni-primary').click();
+  await p.locator('.scrim-panel .scrim-primary').click();
   // Until the *bytes* are there, not merely the record. The fixture fills
   // `text` from `arrayBuffer()`, so a poll on `length > 0` returns while
   // `text` is still null — which is a worse wait than the fixed sleep it
@@ -675,7 +675,7 @@ await test('an uninspectable file is named, not passed silently', 'app-textarea.
 
 // ─────────────────────────────── the composer's state, not its appearance
 //
-// The failure this is for: Chhanni replaces what the user *sees* with a
+// The failure this is for: Scrim replaces what the user *sees* with a
 // placeholder, the panel honestly reports that it did, and the editor's own
 // state still holds the original — so the provider receives the secret behind
 // an accurate warning. Every real AI composer is a controlled component, and
@@ -692,7 +692,7 @@ await test('redaction reaches a controlled textarea\'s state, not just its DOM',
   await p.keyboard.press('ControlOrMeta+V');
   await p.waitForTimeout(900);
   t.ok(await panelUp(p), 'the paste was not intercepted');
-  await p.locator('.chhanni-panel .chhanni-primary').click();   // Redact and continue
+  await p.locator('.scrim-panel .scrim-primary').click();   // Redact and continue
   await p.waitForTimeout(600);
 
   const shown = await p.locator('#prompt-textarea').inputValue();
@@ -718,7 +718,7 @@ await test('redaction reaches a controlled contenteditable\'s model', 'app-contr
   await p.keyboard.press('ControlOrMeta+V');
   await p.waitForTimeout(900);
   t.ok(await panelUp(p), 'the paste into the contenteditable was not intercepted');
-  await p.locator('.chhanni-panel .chhanni-primary').click();
+  await p.locator('.scrim-panel .scrim-primary').click();
   await p.waitForTimeout(600);
 
   const model = await p.evaluate(() => window.__model());
@@ -750,7 +750,7 @@ await test('a host page that hides the panel still cannot send', 'hostile.html',
   await p.locator('#send').click();
   await p.waitForTimeout(700);
   t.equal(JSON.stringify(await sent(p)), '[]', 'hiding the panel let the send through');
-  // This page hides .chhanni-clean along with everything else, so the probe
+  // This page hides .scrim-clean along with everything else, so the probe
   // cannot see it — which is the point of the page.
 }, null);
 
@@ -784,18 +784,18 @@ async function raiseSelfTest(ctx, page) {
   const url = page.url();
   await opt.evaluate(async (u) => {
     const [tab] = await chrome.tabs.query({ url: u });
-    await chrome.tabs.sendMessage(tab.id, { type: 'chhanni:self-test' });
+    await chrome.tabs.sendMessage(tab.id, { type: 'scrim:self-test' });
   }, url);
   await opt.close();
   await admin.close();
   await page.bringToFront();
-  return page.waitForSelector('.chhanni-selftest', { timeout: 10000, state: 'attached' })
+  return page.waitForSelector('.scrim-selftest', { timeout: 10000, state: 'attached' })
     .then(() => true).catch(() => false);
 }
 
 const selfTestStatus = (p) => p.evaluate(() => {
-  const el = document.querySelector('.chhanni-selftest-status');
-  return el ? { text: el.innerText, kind: el.className.match(/chhanni-selftest-(ok|bad|wait)/)?.[1] } : null;
+  const el = document.querySelector('.scrim-selftest-status');
+  return el ? { text: el.innerText, kind: el.className.match(/scrim-selftest-(ok|bad|wait)/)?.[1] } : null;
 });
 
 async function withMode(ctx, mode) {
@@ -876,7 +876,7 @@ await test('approving one message does not approve the next one', 'app-textarea.
   await p.keyboard.press('Enter');
   await p.waitForTimeout(700);
   t.ok(await panelUp(p), 'the first secret was not caught');
-  await p.locator('.chhanni-panel .chhanni-ghost').click();      // Send as-is
+  await p.locator('.scrim-panel .scrim-ghost').click();      // Send as-is
   await p.waitForTimeout(250);
 
   // Immediately, well inside the old window: a different secret entirely.
@@ -892,7 +892,7 @@ await test('an approval is spent, not reusable for the same text twice', 'app-te
   await p.locator('#prompt-textarea').fill(`same ${KEY}`);
   await p.keyboard.press('Enter');
   await p.waitForTimeout(700);
-  await p.locator('.chhanni-panel .chhanni-ghost').click();      // approved and sent once
+  await p.locator('.scrim-panel .scrim-ghost').click();      // approved and sent once
   await p.waitForTimeout(500);
   const afterFirst = await p.evaluate(() => (window.__sent || []).length);
   t.ok(afterFirst === 1, `expected one send, got ${afterFirst}`);
@@ -944,7 +944,7 @@ await test('the self-test says so when the guard works', 'app-textarea.html', as
   t.equal(before.kind, 'wait', `the card claimed an answer before anything was pasted: ${before.text}`);
 
   // The card hands over a line to paste; pasting it is what the person does.
-  const line = await p.evaluate(() => document.querySelector('.chhanni-selftest-value').innerText);
+  const line = await p.evaluate(() => document.querySelector('.scrim-selftest-value').innerText);
   t.ok(line.includes(KEY), 'the card did not offer the documented key');
   await paste(p, line);
 
@@ -961,7 +961,7 @@ await test('the self-test says so when the guard does not work', 'app-textarea.h
   await p.reload();
   await p.waitForTimeout(READY_MS);
   t.ok(await raiseSelfTest(ctx, p), 'the self-test card never appeared');
-  const line = await p.evaluate(() => document.querySelector('.chhanni-selftest-value').innerText);
+  const line = await p.evaluate(() => document.querySelector('.scrim-selftest-value').innerText);
   await paste(p, line);
   const after = await selfTestStatus(p);
   t.equal(after.kind, 'bad', `a credential went through unchallenged and the card said: ${after.text}`);
@@ -984,7 +984,7 @@ await test('for personal data the alias offer leads, not redaction', 'app-textar
   await paste(p, 'Draft a polite reply to Priya Nair at priya.nair@northwind-logistics.co.in about order 874321');
   t.ok(await panelUp(p), 'personal data raised no panel at all');
   const primary = await p.evaluate(() =>
-    document.querySelector('.chhanni-panel .chhanni-primary')?.innerText || '');
+    document.querySelector('.scrim-panel .scrim-primary')?.innerText || '');
   t.ok(/alias/i.test(primary), `the primary action was ${JSON.stringify(primary)}`);
 });
 
@@ -996,7 +996,7 @@ await test('for a credential redaction leads, not aliases', 'app-textarea.html',
   // "Replace 1 and send" failed a test whose subject is which action leads —
   // copy and intent are different things and only one of them is the claim.
   const primary = await p.evaluate(() => {
-    const b = document.querySelector('.chhanni-panel .chhanni-primary');
+    const b = document.querySelector('.scrim-panel .scrim-primary');
     return b ? { action: b.dataset.action, text: b.innerText } : null;
   });
   t.ok(primary, 'the panel had no primary action at all');
@@ -1011,7 +1011,7 @@ await test('aliases preserve the task and remove the identity', 'app-textarea.ht
   // address would leave it there whatever the alias did.
   await paste(p, 'Draft a reply to Priya Nair at priya.nair@northwind-logistics.co.in about order 874321');
   t.ok(await panelUp(p), 'no panel');
-  await p.locator('.chhanni-panel .chhanni-primary').click();
+  await p.locator('.scrim-panel .scrim-primary').click();
   await p.waitForTimeout(700);
   const value = await p.locator('#prompt-textarea').inputValue();
   t.ok(!value.includes('priya.nair@northwind-logistics.co.in'), 'the real address survived the alias');
@@ -1053,7 +1053,7 @@ await test('the panel shows the text that will actually be sent', 'app-textarea.
   t.ok(await waitPanel(p), 'no panel for a typed credential');
 
   const shown = await p.evaluate(() => {
-    const el = document.querySelector('.chhanni-preview');
+    const el = document.querySelector('.scrim-preview');
     return el ? el.innerText : null;
   });
   t.ok(shown, 'the panel showed no preview of the outbound text at all');
@@ -1062,7 +1062,7 @@ await test('the panel shows the text that will actually be sent', 'app-textarea.
   t.ok(shown.includes('restart the worker'), 'the preview showed no surrounding context');
 
   // And the claim the preview makes has to be the claim the button keeps.
-  await p.locator('.chhanni-panel .chhanni-primary').click();
+  await p.locator('.scrim-panel .scrim-primary').click();
   await p.waitForFunction(() => (window.__sent || []).length > 0, null, { timeout: 20000 })
     .catch(() => {});
   t.ok(await sentHas(p, '<AWS_ACCESS_KEY_ID_1>'),
@@ -1088,7 +1088,7 @@ await test('redacting a formatted prompt keeps the formatting', 'app-rich.html',
   await p.locator('#ce').click();
   await p.locator('#send').click();
   t.ok(await waitPanel(p), 'a credential inside a code block raised no panel');
-  await p.locator('.chhanni-panel .chhanni-primary').click();
+  await p.locator('.scrim-panel .scrim-primary').click();
   await p.waitForFunction(() => (window.__sent || []).length > 0, null, { timeout: 20000 })
     .catch(() => {});
 
@@ -1115,7 +1115,7 @@ await test('redacting a formatted prompt keeps the formatting', 'app-rich.html',
 // browser the person is signed into, through Google's servers. The whole
 // policy used to go there, allowlist included — and the allowlist is made
 // entirely of strings somebody typed *because* they are sensitive. "Never
-// treat this as a finding" is how you tell Chhanni about a customer's email
+// treat this as a finding" is how you tell Scrim about a customer's email
 // address or an internal codename.
 //
 // These assert on the storage areas directly, from an extension page, because
@@ -1160,7 +1160,7 @@ await test('the panel\u2019s own typeface loads inside a real page', 'app-textar
   t.ok(loaded.includes('Inter var:loaded'), `Inter did not load: ${JSON.stringify(loaded)}`);
 
   const family = await p.evaluate(() => {
-    const h = document.querySelector('.chhanni-panel h2');
+    const h = document.querySelector('.scrim-panel h2');
     return h ? getComputedStyle(h).fontFamily : '';
   });
   t.ok(/Inter/.test(family), `the headline is not set in the bundled face: ${family}`);
@@ -1174,18 +1174,18 @@ await test('the panel can be moved out of the way, and stays there', 'app-textar
   t.ok(await panelUp(p), 'no panel to move');
 
   const start = await p.evaluate(() => {
-    const el = document.querySelector('.chhanni-panel');
+    const el = document.querySelector('.scrim-panel');
     return { corner: el.dataset.corner, ...el.getBoundingClientRect().toJSON() };
   });
   t.equal(start.corner, 'br', 'the panel did not start in its default corner');
-  t.ok(await p.$('.chhanni-panel .chhanni-grab'), 'no handle to drag it by');
-  t.ok(await p.$('.chhanni-panel .chhanni-grip'), 'no grip to resize it by');
+  t.ok(await p.$('.scrim-panel .scrim-grab'), 'no handle to drag it by');
+  t.ok(await p.$('.scrim-panel .scrim-grip'), 'no grip to resize it by');
 
   // Drag the header towards the top-left. Playwright's mouse emits real
   // pointer events, which is what the panel listens for — mouse-only
   // handlers would have passed a test like this and failed every touch
   // screen.
-  const head = await p.$('.chhanni-panel .chhanni-head');
+  const head = await p.$('.scrim-panel .scrim-head');
   const box = await head.boundingBox();
   await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await p.mouse.down();
@@ -1194,7 +1194,7 @@ await test('the panel can be moved out of the way, and stays there', 'app-textar
   await p.waitForTimeout(500);                 // the settle animation
 
   const moved = await p.evaluate(() => {
-    const el = document.querySelector('.chhanni-panel');
+    const el = document.querySelector('.scrim-panel');
     return { corner: el.dataset.corner, ...el.getBoundingClientRect().toJSON() };
   });
   t.equal(moved.corner, 'tl', `dragging to the top-left landed in ${moved.corner}`);
@@ -1214,7 +1214,7 @@ await test('the panel can be moved out of the way, and stays there', 'app-textar
   await paste(p, `another key ${KEY} here`);
   t.ok(await panelUp(p), 'no second panel');
   const remembered = await p.evaluate(() =>
-    document.querySelector('.chhanni-panel').dataset.corner);
+    document.querySelector('.scrim-panel').dataset.corner);
   t.equal(remembered, 'tl', 'the panel forgot where it was put');
 });
 
@@ -1225,15 +1225,15 @@ await test('the panel can be moved with the keyboard alone', 'app-textarea.html'
   await paste(p, `the key is ${KEY}`);
   t.ok(await panelUp(p), 'no panel');
 
-  await p.focus('.chhanni-panel .chhanni-grab');
+  await p.focus('.scrim-panel .scrim-grab');
   await p.keyboard.press('ArrowLeft');
   await p.waitForTimeout(350);
-  t.equal(await p.evaluate(() => document.querySelector('.chhanni-panel').dataset.corner),
+  t.equal(await p.evaluate(() => document.querySelector('.scrim-panel').dataset.corner),
     'bl', 'ArrowLeft did not move the panel left');
 
   await p.keyboard.press('ArrowUp');
   await p.waitForTimeout(350);
-  t.equal(await p.evaluate(() => document.querySelector('.chhanni-panel').dataset.corner),
+  t.equal(await p.evaluate(() => document.querySelector('.scrim-panel').dataset.corner),
     'tl', 'ArrowUp did not move the panel up');
 
   // Every corner, fully inside the window, with no stored height.
@@ -1245,12 +1245,12 @@ await test('the panel can be moved with the keyboard alone', 'app-textarea.html'
   // placed as if it were 200 and hung 180px off the bottom. Only a real
   // browser knows what the content measures, so only a browser can check it.
   for (const key of ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp']) {
-    await p.focus('.chhanni-panel .chhanni-grab');
+    await p.focus('.scrim-panel .scrim-grab');
     await p.keyboard.press(key);
     await p.waitForTimeout(350);
     const fit = await p.evaluate(() => {
-      const b = document.querySelector('.chhanni-panel').getBoundingClientRect();
-      return { corner: document.querySelector('.chhanni-panel').dataset.corner,
+      const b = document.querySelector('.scrim-panel').getBoundingClientRect();
+      return { corner: document.querySelector('.scrim-panel').dataset.corner,
         top: b.top, left: b.left, right: b.right, bottom: b.bottom,
         vw: innerWidth, vh: innerHeight };
     });
@@ -1261,10 +1261,10 @@ await test('the panel can be moved with the keyboard alone', 'app-textarea.html'
   }
 
   // Escape must still close it: the handle takes the arrows, not everything.
-  await p.focus('.chhanni-panel .chhanni-grab');
+  await p.focus('.scrim-panel .scrim-grab');
   await p.keyboard.press('Escape');
   await p.waitForTimeout(250);
-  t.equal(await p.evaluate(() => document.querySelectorAll('.chhanni-panel').length), 0,
+  t.equal(await p.evaluate(() => document.querySelectorAll('.scrim-panel').length), 0,
     'the move handle swallowed Escape');
 });
 
@@ -1394,7 +1394,7 @@ await test('Redact and continue sends the redacted text, in one action', 'app-te
   await p.locator('#prompt-textarea').fill(`my key is ${KEY} please help`);
   await p.locator('#send').click();
   t.ok(await waitPanel(p), 'no panel for a typed credential');
-  await p.locator('.chhanni-panel .chhanni-primary').click();
+  await p.locator('.scrim-panel .scrim-primary').click();
   await p.waitForFunction(() => (window.__sent || []).length > 0, null, { timeout: 15000 }).catch(() => {});
   const got = await sent(p);
   t.equal(got.length, 1, 'redact-and-continue did not send anything');
@@ -1405,7 +1405,7 @@ await test('Redact and continue sends the redacted text, in one action', 'app-te
 
 await test('a composer that reverts the redaction does not get sent', 'app-controlled.html', async (p, t) => {
   // The reason "and continue" is write-then-verify rather than write-then-send.
-  // This page's editor is instrumented to refuse Chhanni's write, which is
+  // This page's editor is instrumented to refuse Scrim's write, which is
   // what a provider changing its editor looks like from here. Replaying the
   // send after a failed write would transmit the original secret while the
   // panel claimed it had been redacted — strictly worse than doing nothing.
@@ -1416,7 +1416,7 @@ await test('a composer that reverts the redaction does not get sent', 'app-contr
   await p.evaluate(() => { window.__refuseWrites = true; });
   await p.locator('#send').click();
   t.ok(await waitPanel(p), 'no panel for a typed credential');
-  await p.locator('.chhanni-panel .chhanni-primary').click();
+  await p.locator('.scrim-panel .scrim-primary').click();
   await p.waitForTimeout(900);
   const got = await sent(p);
   t.equal(JSON.stringify(got), '[]', 'a send went out after the redaction was reverted');
@@ -1470,7 +1470,7 @@ await test('a credential streamed into a reply is reported', 'app-live.html', as
   await p.evaluate((reply) => window.__stream(reply, { chunk: 8, every: 20 }),
     `Set AWS_ACCESS_KEY_ID=${KEY} in the environment and restart the worker. `
     + 'The replica lag should settle within a minute of the cutover. '.repeat(4));
-  t.ok(await reported(p), 'a credential arrived in a reply and Chhanni never said so');
+  t.ok(await reported(p), 'a credential arrived in a reply and Scrim never said so');
 });
 
 await test('an animated indicator does not starve the response scanner', 'app-live.html', async (p, t) => {
@@ -1489,11 +1489,11 @@ await test('a high-severity credential in a reply is reported, not only a critic
   // webhook is `high` — as are a SendGrid key, a Twilio key, a Notion token
   // and eighteen other shapes that are unmistakably live credentials. Every
   // one of them could be echoed back by the model into a conversation that
-  // then travels with it, and about every one of them Chhanni said nothing.
+  // then travels with it, and about every one of them Scrim said nothing.
   await p.evaluate((reply) => window.__stream(reply, { chunk: 10, every: 15 }),
     `You can post to the channel with ${WEBHOOK} from the worker. `
     + 'Keep the retry budget low so a failed post does not queue. '.repeat(4));
-  t.ok(await reported(p), 'a Slack webhook arrived in a reply and Chhanni never said so');
+  t.ok(await reported(p), 'a Slack webhook arrived in a reply and Scrim never said so');
 });
 
 await test('a reply on a page nobody has touched is read', 'app-settled.html', async (p, t) => {

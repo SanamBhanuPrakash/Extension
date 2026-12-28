@@ -146,4 +146,4 @@ mkdirSync(dir, { recursive: true });
 for (const size of [16, 32, 48, 128]) {
   writeFileSync(join(dir, `icon-${size}.png`), png(size, size, render(size)));
 }
-console.log('chhanni: wrote icon-16/32/48/128.png');
+console.log('scrim: wrote icon-16/32/48/128.png');

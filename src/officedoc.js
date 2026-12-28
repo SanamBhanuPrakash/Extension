@@ -343,7 +343,7 @@ export async function extractOfficeDocument(bytes, filename = '') {
     if (unreadRows > 0) {
       // Goes into `skipped`, which is what makes documents.js call the whole
       // file `partial` rather than `readable` and name the gap in the panel.
-      got.skipped.push(`${unreadRows.toLocaleString()} further rows (Chhanni reads ${MAX_SPREADSHEET_ROWS.toLocaleString()} per spreadsheet)`);
+      got.skipped.push(`${unreadRows.toLocaleString()} further rows (Scrim reads ${MAX_SPREADSHEET_ROWS.toLocaleString()} per spreadsheet)`);
     }
     return {
       kind: 'spreadsheet', text: got.blocks.join('\n\n'), metadata,

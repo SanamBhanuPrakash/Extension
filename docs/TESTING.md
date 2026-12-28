@@ -1,4 +1,4 @@
-# Testing Chhanni on your own machine
+# Testing Scrim on your own machine
 
 Two things cannot be proved in CI, and they are the two that matter most.
 
@@ -8,7 +8,7 @@ level, so the automated suite is meaningful in all of them — but "should be
 fine" is not a test result.
 
 The second is **the one that cannot be automated at all**: whether a real AI
-product receives what Chhanni says it sent. The suite below asserts against a
+product receives what Scrim says it sent. The suite below asserts against a
 mock provider that records what it would transmit. A mock cannot tell you what
 ChatGPT's React state contains after a redaction. Section 2 is how you find
 that out, by hand, in ten minutes.
@@ -50,10 +50,10 @@ all and does not say so; this is how that gets caught.
 ### What to expect in Brave
 
 Shields is a browser feature below the layer an extension can reach, and it
-blocks third-party network requests from extension pages. Chhanni makes none,
+blocks third-party network requests from extension pages. Scrim makes none,
 so there is nothing for it to block. The one documented cross-browser
 difference worth watching is `chrome.storage.sync` from a content script, which
-has been restricted in some Chromium forks; Chhanni falls back to defaults when
+has been restricted in some Chromium forks; Scrim falls back to defaults when
 that read fails, so the symptom would be settings silently not applying rather
 than a crash. If the suite passes in Brave and your settings persist across a
 reload, that path is fine.
@@ -70,7 +70,7 @@ node test/perf/run.mjs
 This one measures rather than asserts, and then holds the measurements to
 budgets that fail the run. It opens conversations of 50, 600 and 1500 turns —
 the last is 1.7 MB of transcript and 17,505 elements, which is a fortnight of
-one project in one thread — and for each one reports what Chhanni adds to the
+one project in one thread — and for each one reports what Scrim adds to the
 page's own cost while a reply streams, while you paste, while you send, and
 while you do nothing at all.
 
@@ -111,7 +111,7 @@ test will tell you.
 
 ```console
 node scripts/build.js
-node test/provider/run.mjs --profile ~/.chhanni-test-profile
+node test/provider/run.mjs --profile ~/.scrim-test-profile
 ```
 
 Every other suite in this repository asserts against a mock, which is the
@@ -119,7 +119,7 @@ right way to test interception logic and cannot answer the question the
 product exists to answer. *A fixture recorded nothing* and *ChatGPT received
 nothing* are different claims, and the gap between them is where a provider's
 own editor lives: a React textarea with internal state, a ProseMirror document
-model, a composer that re-renders from a store a moment after Chhanni wrote to
+model, a composer that re-renders from a store a moment after Scrim wrote to
 the DOM.
 
 This harness drives the real products in your own signed-in profile and
@@ -163,7 +163,7 @@ date is part of the result.
 
 This is the release-blocking class of bug that no mock can find:
 
-> Chhanni replaces what the user **sees** with `<AWS_ACCESS_KEY_ID_1>`, and the
+> Scrim replaces what the user **sees** with `<AWS_ACCESS_KEY_ID_1>`, and the
 > framework's internal state still holds the original key — so the panel is
 > honest, the textarea is clean, and the provider receives the secret anyway.
 
@@ -216,7 +216,7 @@ messages gets uninstalled within a day.
 
 - **Attach a photo** with EXIF. The panel should offer to remove the metadata,
   and the upload in the Network tab should be smaller than the file on disk.
-- **Paste a screenshot.** Chhanni should say it read the metadata and not the
+- **Paste a screenshot.** Scrim should say it read the metadata and not the
   pixels. That is the honest answer; there is no OCR.
 - **Watch the composer after redacting.** Type one more character. If the
   original key reappears, the framework re-synced from its own state and the

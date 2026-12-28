@@ -1,14 +1,14 @@
 <div align="center">
 
-# Chhanni
+# Scrim
 
-**छन्नी** — *a sieve*
+*a fine mesh — what passes through, and what is caught*
 
-### Your prompt leaves your machine the instant you press Enter.<br>Chhanni looks at it first.
+### Your prompt leaves your machine the instant you press Enter.<br>Scrim looks at it first.
 
 **`102` detectors · `0.39%` alarm rate on 87,306 real files · reads DOCX/PDF/XLSX · `8` scripts · `0` network permissions**
 
-<img src="docs/images/panel.png" alt="Chhanni: exposure 88 of 100, an AWS key, a database URL with password, a Stripe key and a payment card found in a pasted .env" width="470">
+<img src="docs/images/panel.png" alt="Scrim: exposure 88 of 100, an AWS key, a database URL with password, a Stripe key and a payment card found in a pasted .env" width="470">
 
 </div>
 
@@ -21,7 +21,7 @@ up from 11% in 2023. 82% goes through personal accounts.**
 Not careless people. Tired people, at 11pm, debugging something — because the
 fastest way to get help is to paste the whole thing.
 
-Chhanni reads it first, on your device, and gives you one number.
+Scrim reads it first, on your device, and gives you one number.
 
 ## Not only for engineers
 
@@ -29,7 +29,7 @@ The usual version of this tool scans for API keys. That is **32.8%** of what
 actually leaks. The rest is customer data, board material, contracts and HR
 records — and a regex over `AKIA` sees none of it.
 
-| You are | You paste | Chhanni says |
+| You are | You paste | Scrim says |
 |---|---|---|
 | **Support** | A customer export from the admin panel | **90/100** — *184 records of personal data — name, email and phone. A bulk disclosure, not a single value.* `GDPR` `DPDP Act` |
 | **Founder** | A board update before the announcement | **93/100** — *Legally privileged. Possible inside information.* `SEC` `SEBI` `UK MAR` |
@@ -48,7 +48,7 @@ real key, or your customers' real emails, to answer the question.
 Most personal data is not in a database export. It is in a sentence — and the
 sentence is not always in English.
 
-Chhanni ships a **21 KB logistic regression** (16,384 hashed character
+Scrim ships a **21 KB logistic regression** (16,384 hashed character
 features, trained on 30,675 names from 75 locales) for scripts that have case,
 and a **10,237-name gazetteer** for the ten scripts that do not: Arabic,
 Hebrew, Devanagari, Bengali, Tamil, Telugu, Thai, Han, Hangul, kana.
@@ -119,9 +119,9 @@ from academic work on secret scanners
 | Gitleaks | 46% | 88% |
 | TruffleHog | — | 52% |
 | "Commercial X" | 25% | — |
-| **Chhanni** — credentials | **100%** | **100%** |
-| **Chhanni** — names in prose | **97.8%** | **100%** |
-| **Chhanni** — addresses | **100%** | **100%** |
+| **Scrim** — credentials | **100%** | **100%** |
+| **Scrim** — names in prose | **97.8%** | **100%** |
+| **Scrim** — addresses | **100%** | **100%** |
 
 4,244 cases over ten seeds, from a seeded PRNG so no real credential is
 committed here.
@@ -198,7 +198,7 @@ People do not only paste secrets — they **attach** them. A dragged `.env` neve
 touches the composer, and neither does the contract, the spreadsheet or the
 photograph.
 
-Chhanni intercepts drops and file pickers and reads the bytes, routing by magic
+Scrim intercepts drops and file pickers and reads the bytes, routing by magic
 number rather than by extension — because an extension is only a claim the file
 makes about itself.
 
@@ -223,7 +223,7 @@ Then it hands the file back, and is honest about what it can do to it:
 - a photograph comes back as **the same photograph with its metadata gone** —
   APPn segments and PNG ancillary chunks dropped, image data copied through
   untouched. Verified by Chromium's own decoder: 16×16 before, 16×16 after,
-  572 bytes → 333, EXIF gone. `chhanni strip photo.jpg` does it from the shell.
+  572 bytes → 333, EXIF gone. `scrim strip photo.jpg` does it from the shell.
 
 **There is no OCR, and there will not be.** Tesseract's WASM build would triple
 the package or require a network fetch, and the second one breaks the only
@@ -246,7 +246,7 @@ would be theatre.
 <img src="docs/images/coverage.png" alt="The popup on an unwatched site: 'is not watched', and a button offering to watch it" width="330">
 
 The most dangerous belief a person can form about a tool like this is *it is
-installed, therefore I am protected.* Chhanni ships with 23 AI sites and is
+installed, therefore I am protected.* Scrim ships with 23 AI sites and is
 inert everywhere else — including on whatever your organisation self-hosts,
 which is often exactly where the sensitive prompts go.
 
@@ -279,7 +279,7 @@ permission set changes.
 ## Install
 
 ```console
-git clone https://github.com/SanamBhanuPrakash/Extension chhanni && cd chhanni
+git clone https://github.com/SanamBhanuPrakash/Extension scrim && cd scrim
 node scripts/build.js
 ```
 
@@ -289,14 +289,14 @@ Firefox: `about:debugging` → **Load Temporary Add-on** → `dist/firefox/manif
 **CLI** — no install, zero dependencies:
 
 ```console
-node bin/chhanni.js scan .          # exit 0 clean, 1 findings, 2 blocking
-node bin/chhanni.js redact < prompt.txt
+node bin/scrim.js scan .          # exit 0 clean, 1 findings, 2 blocking
+node bin/scrim.js redact < prompt.txt
 node bench/run.js && node bench/ner.js && node bench/wild.js
 ```
 
 ```sh
 # .git/hooks/pre-commit — the same rules that guard your chat box
-git diff --cached --name-only -z | xargs -0 node bin/chhanni.js scan --quiet
+git diff --cached --name-only -z | xargs -0 node bin/scrim.js scan --quiet
 ```
 
 **Publishing it costs US$5, once.** Chrome Web Store charges a one-time $5 fee
@@ -334,7 +334,7 @@ bugs were one of them mistaken for another:
 | **Detected** | something matched, and the panel named it |
 | **Inspected** | the *whole* artifact was read — not just the part the format is named after |
 | **Redacted** | every detected value was actually replaced in what gets sent |
-| **Prevented** | it did not reach the provider — which Chhanni never promises |
+| **Prevented** | it did not reach the provider — which Scrim never promises |
 
 Each is weaker than the one above it. A `.docx` whose body parsed while its
 header went unopened is detected-but-not-inspected. A panel that says *"6,000

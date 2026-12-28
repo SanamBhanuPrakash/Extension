@@ -54,7 +54,7 @@ const HARNESS = `<!doctype html><html><head><meta charset="utf-8">
 </div>
 <div class="composer"><textarea id="c" placeholder="Message…"></textarea></div>
 <script>
-  // Stands in for the AI site's own upload handler. Chhanni intercepts the
+  // Stands in for the AI site's own upload handler. Scrim intercepts the
   // first drop in the capture phase and re-dispatches an allowed one, so
   // whatever lands here is exactly what would have been uploaded.
   window.__ATTACHED__ = [];
@@ -222,7 +222,7 @@ async function shot(name, file, width, dark, prep, extraInit) {
   if (file.startsWith('harness')) {
     // Crop around the panel with margin, so the backdrop blur is visible
     // against the content it is actually sitting over.
-    const box = await page.locator('.chhanni-panel').boundingBox();
+    const box = await page.locator('.scrim-panel').boundingBox();
     const pad = 46;
     await page.screenshot({ path: `/tmp/claude-0/${name}.png`, clip: {
       x: Math.max(0, box.x - pad), y: Math.max(0, box.y - pad),
@@ -243,7 +243,7 @@ const firePaste = (payload = LEAK) => async (page) => {
     dt.setData('text/plain', text);
     document.getElementById('c').dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
   }, payload);
-  await page.waitForSelector('.chhanni-panel', { timeout: 5000 });
+  await page.waitForSelector('.scrim-panel', { timeout: 5000 });
   await page.waitForTimeout(400);
   return `panel shown, composer="${await page.inputValue('#c').then((v) => v.slice(0, 20))}"`;
 };
@@ -266,14 +266,14 @@ const fireDrop = (names) => async (page) => {
     document.getElementById('c').dispatchEvent(
       new DragEvent('drop', { dataTransfer: dt, bubbles: true, cancelable: true }));
   }, names);
-  await page.waitForSelector('.chhanni-panel', { timeout: 8000 });
+  await page.waitForSelector('.scrim-panel', { timeout: 8000 });
   await page.waitForTimeout(400);
   return `panel shown for ${names.join(', ')}`;
 };
 
 await shot('popup-light', 'popup.html', 360, false);
 await shot('popup-dark', 'popup.html', 360, true);
-// The state that matters most: a site Chhanni does not ship with. A person who
+// The state that matters most: a site Scrim does not ship with. A person who
 // believes "installed" means "protected" is in more danger than one who never
 // installed it.
 await shot('popup-unwatched', 'popup.html', 360, true,
@@ -308,7 +308,7 @@ await shot('options-light', 'options.html', 800, false, async (p) => { await p.c
     window.__SHADOW_INPUT__.dispatchEvent(
       new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true, composed: true }));
   }, LEAK);
-  const shadowCaught = await page.waitForSelector('.chhanni-panel', { timeout: 6000 })
+  const shadowCaught = await page.waitForSelector('.scrim-panel', { timeout: 6000 })
     .then(() => true).catch(() => false);
   console.log('\n--- coverage ---');
   console.log('shadow-root composer:', shadowCaught ? 'caught' : 'MISSED');
@@ -327,7 +327,7 @@ await shot('options-light', 'options.html', 800, false, async (p) => { await p.c
     document.getElementById('c').dispatchEvent(
       new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
   }, LEAK);
-  const frameCaught = await frame.waitForSelector('.chhanni-panel', { timeout: 6000 })
+  const frameCaught = await frame.waitForSelector('.scrim-panel', { timeout: 6000 })
     .then(() => true).catch(() => false);
   console.log('iframe composer:     ', frameCaught ? 'caught' : 'MISSED');
   if (errs.length) console.log('page errors:', errs.join(' | '));
@@ -367,7 +367,7 @@ await shot('options-light', 'options.html', 800, false, async (p) => { await p.c
     }
   }, { secret });
 
-  const caught = await page.waitForSelector('.chhanni-notice', { timeout: 8000 })
+  const caught = await page.waitForSelector('.scrim-notice', { timeout: 8000 })
     .then((el) => el.innerText(), () => null);
   console.log('\n--- response scanning ---');
   console.log('page length:', await page.evaluate(() => document.body.innerText.length), 'chars');
@@ -385,8 +385,8 @@ await page.goto('http://127.0.0.1:8731/harness.html');
 // The content script dynamic-imports eleven engine modules plus the font.
 await page.waitForTimeout(900);
 await firePaste()(page);
-await page.waitForSelector('.chhanni-primary', { timeout: 8000 });
-await page.click('.chhanni-primary');
+await page.waitForSelector('.scrim-primary', { timeout: 8000 });
+await page.click('.scrim-primary');
 await page.waitForTimeout(300);
 const final = await page.inputValue('#c');
 const { scan } = await import('../src/detect.js');
@@ -405,7 +405,7 @@ await page2.addInitScript(stub);
 await page2.goto('http://127.0.0.1:8731/harness.html');
 await page2.waitForTimeout(900);
 await fireDrop(['contract.docx', 'photo.jpg'])(page2);
-await page2.click('.chhanni-primary');
+await page2.click('.scrim-primary');
 await page2.waitForTimeout(400);
 const attached = await page2.evaluate(() => window.__ATTACHED__);
 console.log('\n--- end-to-end attachments ---');

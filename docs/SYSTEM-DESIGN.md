@@ -17,8 +17,8 @@ Not *a browser extension with 102 detectors*. The detector count is
 engineering credibility, not a user outcome, and a competitor can match it in
 a fortnight.
 
-> **Chhanni is a local boundary between a person and an AI system.** Before
-> information crosses from somebody's environment into an AI product, Chhanni
+> **Scrim is a local boundary between a person and an AI system.** Before
+> information crosses from somebody's environment into an AI product, Scrim
 > inspects it, says what it found and what it could not read, offers to
 > transform it, verifies the transformation, and controls whether it crosses.
 

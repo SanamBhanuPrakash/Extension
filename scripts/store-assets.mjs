@@ -118,7 +118,7 @@ for (const [name, payload] of Object.entries(PAYLOADS)) {
     dt.setData('text/plain', text);
     document.getElementById('c').dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
   }, payload);
-  await page.waitForSelector('.chhanni-panel', { timeout: 6000 });
+  await page.waitForSelector('.scrim-panel', { timeout: 6000 });
   await page.waitForTimeout(500);
   await page.screenshot({ path: join(out, `${name}.png`) });
   console.log(`  ${name}.png  1280x800`);
@@ -145,7 +145,7 @@ await tile.setContent(`<!doctype html><html><head><meta charset="utf-8">
  font-family:'Inter var',ui-sans-serif,system-ui;color:#ededef">
 <img src="http://127.0.0.1:8735/icons/icon-128.png" width="52" height="52"
      style="border-radius:13px">
-<div style="font-size:26px;font-weight:600;letter-spacing:-.028em">Chhanni</div>
+<div style="font-size:26px;font-weight:600;letter-spacing:-.028em">Scrim</div>
 <div style="font-size:12.5px;color:#8b8b93;text-align:center;max-width:320px;line-height:1.55">
 Catches keys, customer records and confidential material<br>before your prompt leaves the browser</div>
 <div style="font-size:10.5px;color:#5f5f67;font-weight:500;letter-spacing:.04em;

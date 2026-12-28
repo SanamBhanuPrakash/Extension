@@ -24,7 +24,7 @@
  */
 
 /** Shown with the chips. Without it, a chip reads as an accusation. */
-export const REGIME_NOTE = 'These rules govern this kind of data. Whether any of them is engaged here depends on your jurisdiction, your purpose and your lawful basis — which Chhanni cannot see.';
+export const REGIME_NOTE = 'These rules govern this kind of data. Whether any of them is engaged here depends on your jurisdiction, your purpose and your lawful basis — which Scrim cannot see.';
 
 const G = (article, what) => ({ regime: 'GDPR', ref: article, what });
 const D = (section, what) => ({ regime: 'DPDP Act 2023', ref: section, what });

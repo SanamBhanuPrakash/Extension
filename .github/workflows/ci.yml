@@ -121,7 +121,7 @@ jobs:
       # only thing in CI that drives a *moving* page, and the only thing that
       # would have caught a response scanner whose debounce had no ceiling —
       # which is to say, one that never ran on any site it matched.
-      - name: What it costs to have Chhanni on the page
+      - name: What it costs to have Scrim on the page
         if: matrix.node == '22.x'
         run: node test/perf/run.mjs --no-color
 
@@ -134,5 +134,5 @@ jobs:
       - name: Hostile input against the parsers
         run: node bench/fuzz.js --cases 20000 --no-color --quiet
 
-      - name: Chhanni scans itself
-        run: node bin/chhanni.js scan src bin bench scripts --quiet --no-color || true
+      - name: Scrim scans itself
+        run: node bin/scrim.js scan src bin bench scripts --quiet --no-color || true

@@ -1,7 +1,7 @@
 /**
  * Checksum and structure validators.
  *
- * These are the whole point of Chhanni. A regex that matches "16 digits"
+ * These are the whole point of Scrim. A regex that matches "16 digits"
  * fires on order numbers, tracking IDs and timestamps. A regex that matches
  * 16 digits *and passes Luhn* fires on payment cards. The difference between
  * those two products is whether anyone keeps the extension installed.

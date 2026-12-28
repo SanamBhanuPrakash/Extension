@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "title": "Chhanni managed policy",
-  "description": "Organisation policy for Chhanni, delivered through the browser's own enterprise policy channel (Windows GPO, macOS profiles, Chrome Enterprise, Firefox policies.json). No network request is involved: the browser hands these values to the extension locally, which is why this feature exists at all.",
+  "title": "Scrim managed policy",
+  "description": "Organisation policy for Scrim, delivered through the browser's own enterprise policy channel (Windows GPO, macOS profiles, Chrome Enterprise, Firefox policies.json). No network request is involved: the browser hands these values to the extension locally, which is why this feature exists at all.",
   "type": "object",
   "properties": {
     "mode": {
@@ -20,7 +20,7 @@
     },
     "requiredDetectors": {
       "title": "Detectors that cannot be switched off",
-      "description": "Rule ids, as printed by `chhanni rules`.",
+      "description": "Rule ids, as printed by `scrim rules`.",
       "type": "array",
       "items": {
         "type": "string"

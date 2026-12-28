@@ -1,5 +1,5 @@
 /**
- * Chhanni content script.
+ * Scrim content script.
  *
  * Two interception points, because secrets get into a prompt two ways:
  * people paste them, or they type them and hit send. Both are handled in the
@@ -102,10 +102,10 @@
   function holdNotice() {
     if (bootNotice && bootNotice.isConnected) return;
     bootNotice = document.createElement('div');
-    bootNotice.className = 'chhanni-notice chhanni-in';
-    bootNotice.dataset.chhanniKind = 'starting';
+    bootNotice.className = 'scrim-notice scrim-in';
+    bootNotice.dataset.scrimKind = 'starting';
     bootNotice.setAttribute('role', 'status');
-    bootNotice.textContent = 'Chhanni is still starting \u2014 that was held, not checked. Try again in a moment.';
+    bootNotice.textContent = 'Scrim is still starting \u2014 that was held, not checked. Try again in a moment.';
     try { document.body.appendChild(bootNotice); } catch { /* no body yet */ }
     setTimeout(() => { bootNotice?.remove(); bootNotice = null; }, 6000);
   }
@@ -143,19 +143,19 @@
     /**
      * And stop the hold notice from lying.
      *
-     * "Chhanni is still starting — try again in a moment" is true when it is
+     * "Scrim is still starting — try again in a moment" is true when it is
      * written and false a moment later, and it sat on screen for six seconds
      * either way. Somebody who reads it after the engine is ready is being
      * told to wait for something that has already happened, which is a small
      * lie of exactly the kind this product exists not to tell.
      *
      * CI found this, and not by asserting on it: a test about a pasted
-     * image read `.chhanni-notice` and got this one, because it was still
+     * image read `.scrim-notice` and got this one, because it was still
      * there. Three unrelated things wear that class.
      */
     if (bootNotice && bootNotice.isConnected) {
-      bootNotice.textContent = 'Chhanni is ready now \u2014 that one was held, not checked. Paste it again.';
-      bootNotice.dataset.chhanniKind = 'started';
+      bootNotice.textContent = 'Scrim is ready now \u2014 that one was held, not checked. Paste it again.';
+      bootNotice.dataset.scrimKind = 'started';
     }
   };
 
@@ -196,10 +196,10 @@
     if (window === window.top) {
       const warn = () => {
         const box = document.createElement('div');
-        box.className = 'chhanni-notice chhanni-in';
-        box.dataset.chhanniKind = 'engine-failed';
+        box.className = 'scrim-notice scrim-in';
+        box.dataset.scrimKind = 'engine-failed';
         box.setAttribute('role', 'alert');
-        box.textContent = 'Chhanni is not running on this page: its engine did not load, so nothing is being checked. '
+        box.textContent = 'Scrim is not running on this page: its engine did not load, so nothing is being checked. '
           + 'Reload the extension — and if you are running it unpacked, run `node scripts/build.js` first.';
         try { document.body.appendChild(box); } catch {}
       };
@@ -233,7 +233,7 @@
    * rejection took `userPolicy()` down with it.
    *
    * The result was that every boot fell through to the defaults, so a person
-   * who had chosen `strict` or switched Chhanni `off` silently got `warn`.
+   * who had chosen `strict` or switched Scrim `off` silently got `warn`.
    * A positioning feature disabled the mode setting, with no error anywhere
    * — four browser cases caught it, and nothing else would have.
    */
@@ -280,7 +280,7 @@
    *
    * Without it, a fingerprint of a low-entropy value such as an email address
    * is recoverable by anyone willing to hash candidates, however strong the
-   * hash. With it there is no shared table to build. Chhanni logs nothing
+   * hash. With it there is no shared table to build. Scrim logs nothing
    * anyway; this is for the fork that adds logging.
    */
   async function loadSalt(existing) {
@@ -339,7 +339,7 @@
    * already attached by then, so nothing leaks — but of a tool that answers
    * every paste with "still starting, that was held". A person who opens a
    * long conversation and pastes something is told to wait a minute, and what
-   * they will actually do is switch Chhanni off. Correct and unusable is one
+   * they will actually do is switch Scrim off. Correct and unusable is one
    * of the ways a security product gets uninstalled.
    *
    * Nothing can be done about the renderer being busy. What can be done is to
@@ -635,27 +635,27 @@
   /** The panel for "we could not look at this", with the override made explicit. */
   function showCannotInspect({ what, detail, onProceed, onCancel }) {
     closePanel();
-    panel = el('div', 'chhanni-panel chhanni-block chhanni-band-elevated');
+    panel = el('div', 'scrim-panel scrim-block scrim-band-elevated');
     panel.setAttribute('role', 'alertdialog');
     panel.setAttribute('aria-live', 'assertive');
 
-    const head = el('div', 'chhanni-head');
-    const gauge = el('div', 'chhanni-gauge');
+    const head = el('div', 'scrim-head');
+    const gauge = el('div', 'scrim-gauge');
     gauge.append(el('b', null, '?'), el('span', null, '/100'));
     gauge.setAttribute('aria-label', 'Exposure unknown');
-    const headText = el('div', 'chhanni-headtext');
-    headText.append(el('strong', null, 'Chhanni could not check this.'));
+    const headText = el('div', 'scrim-headtext');
+    headText.append(el('strong', null, 'Scrim could not check this.'));
     headText.append(el('p', null, what));
-    headText.append(el('span', 'chhanni-scorenote', 'Not inspected is not the same as clean.'));
+    headText.append(el('span', 'scrim-scorenote', 'Not inspected is not the same as clean.'));
     head.append(gauge, headText);
-    const close = el('button', 'chhanni-x', '\u00d7');
+    const close = el('button', 'scrim-x', '\u00d7');
     close.setAttribute('aria-label', 'Dismiss');
     close.onclick = () => { closePanel(); onCancel?.(); };
     head.appendChild(close);
     panel.appendChild(head);
 
-    const body = el('div', 'chhanni-body');
-    const block = el('div', 'chhanni-coverage');
+    const body = el('div', 'scrim-body');
+    const block = el('div', 'scrim-coverage');
     block.appendChild(el('h3', null, 'What went wrong'));
     const list = el('ul');
     list.appendChild(el('li', null, detail));
@@ -663,17 +663,17 @@
     body.appendChild(block);
     panel.appendChild(body);
 
-    const actions = el('div', 'chhanni-actions');
-    const cancelBtn = el('button', 'chhanni-primary', 'Stop and let me look');
+    const actions = el('div', 'scrim-actions');
+    const cancelBtn = el('button', 'scrim-primary', 'Stop and let me look');
     cancelBtn.onclick = () => { closePanel(); onCancel?.(); };
-    const proceedBtn = el('button', 'chhanni-ghost', 'Send without checking');
+    const proceedBtn = el('button', 'scrim-ghost', 'Send without checking');
     proceedBtn.onclick = () => { closePanel(); onProceed?.(); };
     actions.append(cancelBtn, proceedBtn);
     panel.appendChild(actions);
-    panel.appendChild(el('div', 'chhanni-foot', 'Checked on this device. Chhanni made no network request.'));
+    panel.appendChild(el('div', 'scrim-foot', 'Checked on this device. Scrim made no network request.'));
 
     document.body.appendChild(panel);
-    requestAnimationFrame(() => panel?.classList.add('chhanni-in'));
+    requestAnimationFrame(() => panel?.classList.add('scrim-in'));
     cancelBtn.focus();
     onKey = (e) => {
       if (e.key === 'Escape') { e.preventDefault(); closePanel(); onCancel?.(); }
@@ -747,8 +747,8 @@
         }
         if (child.nodeType !== 1) continue;
         if (child.tagName === 'BR') { text += '\n'; continue; }
-        // Chhanni's own UI is never part of the message.
-        if (child.classList?.contains('chhanni-panel')) continue;
+        // Scrim's own UI is never part of the message.
+        if (child.classList?.contains('scrim-panel')) continue;
         const block = BLOCKISH.has(child.tagName);
         if (block && text && !text.endsWith('\n')) text += '\n';
         walk(child);
@@ -916,7 +916,7 @@
    */
   function makePlaceable(p) {
     if (!place) return;                       // engine failed to load; stay put
-    const head = p.querySelector('.chhanni-head');
+    const head = p.querySelector('.scrim-head');
     if (!head) return;
 
     let current = place((placements || {})[location.origin], viewport());
@@ -944,7 +944,7 @@
       p.dataset.corner = next.corner;
       const anchorTop = next.corner.startsWith('t');
       const anchorLeft = next.corner.endsWith('l');
-      p.classList.remove('chhanni-settling');
+      p.classList.remove('scrim-settling');
       p.style.transition = 'none';
       p.style.left = anchorLeft ? `${next.insetX}px` : 'auto';
       p.style.right = anchorLeft ? 'auto' : `${next.insetX}px`;
@@ -962,14 +962,14 @@
       p.style.transform = `translate(${dx}px, ${dy}px)`;
       void p.offsetWidth;                       // commit the start of the slide
       p.style.transition = '';
-      p.classList.add('chhanni-settling');
+      p.classList.add('scrim-settling');
       p.style.transform = '';
-      setTimeout(() => p?.classList.remove('chhanni-settling'), 260);
+      setTimeout(() => p?.classList.remove('scrim-settling'), 260);
     };
     apply(current, false);
 
     // ── move ────────────────────────────────────────────────────────
-    const grab = el('button', 'chhanni-grab');
+    const grab = el('button', 'scrim-grab');
     grab.type = 'button';
     grab.setAttribute('aria-label',
       'Move this panel. Arrow keys move it between corners.');
@@ -981,12 +981,12 @@
       // A pointerdown on the close button, or on anything else clickable in
       // the header, is not the start of a drag.
       if (e.button !== 0 && e.pointerType === 'mouse') return;
-      if (e.target.closest('.chhanni-x')) return;
+      if (e.target.closest('.scrim-x')) return;
       const box = p.getBoundingClientRect();
       drag = { id: e.pointerId, x: e.clientX, y: e.clientY, left: box.left, top: box.top,
         w: box.width, h: box.height, moved: false };
       try { e.target.setPointerCapture(e.pointerId); } catch { /* not capturable */ }
-      p.classList.add('chhanni-dragging');
+      p.classList.add('scrim-dragging');
       e.preventDefault();
     };
     const onMove = (e) => {
@@ -1001,7 +1001,7 @@
     };
     const onUp = (e) => {
       if (!drag || e.pointerId !== drag.id) return;
-      p.classList.remove('chhanni-dragging');
+      p.classList.remove('scrim-dragging');
       if (!drag.moved) { drag = null; return; }
       const box = p.getBoundingClientRect();
       const v = viewport();
@@ -1027,7 +1027,7 @@
     });
 
     // ── resize ──────────────────────────────────────────────────────
-    const grip = el('button', 'chhanni-grip');
+    const grip = el('button', 'scrim-grip');
     grip.type = 'button';
     grip.setAttribute('aria-label', 'Resize this panel');
     grip.title = 'Drag to resize';
@@ -1062,7 +1062,7 @@
     // same clamp the stored record gets, applied live.
     const onResize = () => { if (p.isConnected) apply(place(current, viewport()), false); };
     window.addEventListener('resize', onResize);
-    p.addEventListener('chhanni:closed', () => {
+    p.addEventListener('scrim:closed', () => {
       window.removeEventListener('resize', onResize);
       document.removeEventListener('pointermove', onMove, true);
       document.removeEventListener('pointerup', onUp, true);
@@ -1076,7 +1076,7 @@
     // Without this a page that raises a panel a hundred times accumulates a
     // hundred pointermove handlers, which is the kind of leak that only shows
     // up after an hour of real use.
-    panel?.dispatchEvent(new CustomEvent('chhanni:closed'));
+    panel?.dispatchEvent(new CustomEvent('scrim:closed'));
     panel?.remove();
     panel = null;
   }
@@ -1104,7 +1104,7 @@
 
   /**
    * What the scanner did not look at, when an input was too large to read
-   * whole. Two million bytes is the ceiling; past it Chhanni reads the front
+   * whole. Two million bytes is the ceiling; past it Scrim reads the front
    * and the back and says how much fell between, rather than reporting a
    * clean result over a document it only partly opened.
    */
@@ -1112,7 +1112,7 @@
     const c = result && result.coverage;
     if (!c) return [];
     const size = (n) => `${(n / 1048576).toFixed(1)} MB`;
-    return [`${what} is ${size(c.total)} \u2014 Chhanni read the first ${size(c.head)} and the last ${size(c.tail)}. The ${size(c.skipped)} between them was not read.`];
+    return [`${what} is ${size(c.total)} \u2014 Scrim read the first ${size(c.head)} and the last ${size(c.tail)}. The ${size(c.skipped)} between them was not read.`];
   }
 
   const SEVERITY_TITLE = {
@@ -1145,7 +1145,7 @@
     const { risk, band, table, groups, findings, regimeNames } = result;
     const verdict = result.verdict;
 
-    panel = el('div', `chhanni-panel chhanni-${verdict} chhanni-band-${risk.band}`);
+    panel = el('div', `scrim-panel scrim-${verdict} scrim-band-${risk.band}`);
     panel.setAttribute('role', 'alertdialog');
     panel.setAttribute('aria-live', 'assertive');
 
@@ -1224,12 +1224,12 @@
      * "About to send" are different situations, and for an attachment this
      * line is the file's own name \u2014 which the panel could never say before.
      */
-    const head = el('div', 'chhanni-head');
-    const headText = el('div', 'chhanni-headtext');
-    if (source) headText.appendChild(el('div', 'chhanni-kicker', source));
+    const head = el('div', 'scrim-head');
+    const headText = el('div', 'scrim-headtext');
+    if (source) headText.appendChild(el('div', 'scrim-kicker', source));
     headText.appendChild(el('h2', null, headline));
     head.appendChild(headText);
-    const close = el('button', 'chhanni-x', '\u00d7');
+    const close = el('button', 'scrim-x', '\u00d7');
     close.setAttribute('aria-label', 'Back to editing');
     close.onclick = () => { closePanel(); record('dismissed'); onDismiss?.(); };
     head.appendChild(close);
@@ -1250,21 +1250,21 @@
     // smallest type on the panel, below two blocks of hedging.
     const ordered = [...groups].sort((a, b) =>
       SEVERITY_ORDER.indexOf(a.severity) - SEVERITY_ORDER.indexOf(b.severity));
-    const list = el('ul', 'chhanni-found');
+    const list = el('ul', 'scrim-found');
     const SHOWN = 4;
     for (const g of ordered.slice(0, SHOWN)) {
-      const li = el('li', g.advisory ? 'chhanni-ctx' : null);
-      const row = el('div', 'chhanni-row');
-      const label = el('span', 'chhanni-label', g.label);
-      if (g.occurrences > 1) label.appendChild(el('i', 'chhanni-count', `\u00d7${g.occurrences}`));
+      const li = el('li', g.advisory ? 'scrim-ctx' : null);
+      const row = el('div', 'scrim-row');
+      const label = el('span', 'scrim-label', g.label);
+      if (g.occurrences > 1) label.appendChild(el('i', 'scrim-count', `\u00d7${g.occurrences}`));
       row.append(label, el('code', null, g.preview));
       li.appendChild(row);
-      if (g.note) li.appendChild(el('p', 'chhanni-note', g.note));
+      if (g.note) li.appendChild(el('p', 'scrim-note', g.note));
       list.appendChild(li);
     }
     if (ordered.length > SHOWN) {
       const more = ordered.slice(SHOWN).map((g) => g.label);
-      const li = el('li', 'chhanni-more');
+      const li = el('li', 'scrim-more');
       li.textContent = `and ${more.length} more \u2014 ${more.slice(0, 3).join(', ')}`
         + (more.length > 3 ? '\u2026' : '');
       list.appendChild(li);
@@ -1282,12 +1282,12 @@
     const aliasable = onPseudonymise && real.some((f) => ALIASABLE.has(f.ruleId));
     const aliasLeads = !redactLabel && !dangerous.length && aliasable;
 
-    const actions = el('div', 'chhanni-actions');
-    const redactBtn = el('button', aliasLeads ? 'chhanni-second' : 'chhanni-primary',
+    const actions = el('div', 'scrim-actions');
+    const redactBtn = el('button', aliasLeads ? 'scrim-second' : 'scrim-primary',
       redactLabel || (redactable ? `Replace ${redactable} and send` : 'Send anyway'));
     redactBtn.dataset.action = redactable ? 'redact' : 'acknowledge';
     redactBtn.onclick = () => { closePanel(); record('redacted'); onRedact(); };
-    const proceedBtn = el('button', 'chhanni-ghost', proceedLabel || 'Send as-is');
+    const proceedBtn = el('button', 'scrim-ghost', proceedLabel || 'Send as-is');
     proceedBtn.dataset.action = 'send';
     proceedBtn.onclick = () => { closePanel(); record('sent'); onProceed(); };
 
@@ -1308,7 +1308,7 @@
      */
     let aliasBtn = null;
     if (aliasable) {
-      aliasBtn = el('button', 'chhanni-swap', aliasLeads ? 'Replace them instead' : 'Use aliases instead');
+      aliasBtn = el('button', 'scrim-swap', aliasLeads ? 'Replace them instead' : 'Use aliases instead');
       aliasBtn.dataset.action = aliasLeads ? 'redact' : 'alias';
       aliasBtn.title = aliasLeads
         ? 'Replace every value with a placeholder, losing who is who.'
@@ -1322,7 +1322,7 @@
 
     if (aliasLeads) {
       // The alias is the primary; `redactBtn` becomes the inline alternative.
-      const lead = el('button', 'chhanni-primary', 'Use aliases and send');
+      const lead = el('button', 'scrim-primary', 'Use aliases and send');
       lead.dataset.action = 'alias';
       lead.onclick = () => { closePanel(); record('redacted'); onPseudonymise(); };
       actions.append(lead, proceedBtn);
@@ -1342,7 +1342,7 @@
      * It was nowhere in the interface. The panel explained five regulations
      * and never once said the thing that makes pressing the button safe.
      */
-    const promise = el('p', 'chhanni-promise');
+    const promise = el('p', 'scrim-promise');
     if (redactable && !advisory) {
       promise.textContent = aliasLeads
         ? 'Your question still works \u2014 the model follows who is who, without the real names.'
@@ -1376,22 +1376,22 @@
      * been replaced in the object being rendered.
      */
     if (preview && preview.excerpts?.length) {
-      const shown = el('div', 'chhanni-preview');
+      const shown = el('div', 'scrim-preview');
       for (const part of preview.excerpts.slice(0, 3)) {
-        const line = el('div', 'chhanni-preview-line');
+        const line = el('div', 'scrim-preview-line');
         if (part.before) line.appendChild(el('span', null, part.before));
-        line.appendChild(el('mark', 'chhanni-preview-token', part.token));
+        line.appendChild(el('mark', 'scrim-preview-token', part.token));
         if (part.after) line.appendChild(el('span', null, part.after));
         shown.appendChild(line);
       }
       if (preview.more > 0) {
-        shown.appendChild(el('div', 'chhanni-preview-more',
+        shown.appendChild(el('div', 'scrim-preview-more',
           `and ${preview.more} more ${preview.more === 1 ? 'replacement' : 'replacements'}`));
       }
       panel.appendChild(shown);
     }
 
-    const hint = el('div', 'chhanni-hint');
+    const hint = el('div', 'scrim-hint');
     hint.append(el('kbd', null, 'Enter'),
       document.createTextNode(aliasLeads ? ' use aliases  \u00b7  '
         : redactable ? ' replace  \u00b7  ' : ' send  \u00b7  '),
@@ -1413,7 +1413,7 @@
     const details = [];
 
     if (typeof preview?.text === 'string') {
-      const what = el('p', 'chhanni-sub',
+      const what = el('p', 'scrim-sub',
         `${preview.text.length.toLocaleString()} characters in all, of which `
         + `${preview.changed} ${preview.changed === 1 ? 'is a placeholder' : 'are placeholders'}.`);
       details.push([destination ? `What ${destination} receives` : 'What the model receives', what]);
@@ -1425,39 +1425,39 @@
     // folded, never dropped — and the summary line says how many, so the fold
     // itself carries the warning.
     if (coverage && coverage.length) {
-      const block = el('ul', 'chhanni-plain');
+      const block = el('ul', 'scrim-plain');
       for (const line of coverage.slice(0, 6)) block.appendChild(el('li', null, line));
       details.push([`${coverage.length} ${coverage.length === 1 ? 'thing' : 'things'} could not be read`, block]);
     }
 
     if (plan && plan.length) {
-      const block = el('ul', 'chhanni-plain');
+      const block = el('ul', 'scrim-plain');
       for (const line of plan.slice(0, 6)) block.appendChild(el('li', null, line));
       details.push(['What happens to each file', block]);
     }
 
     if (table) {
-      details.push(['Bulk disclosure', el('p', 'chhanni-sub', table.description)]);
+      details.push(['Bulk disclosure', el('p', 'scrim-sub', table.description)]);
     }
 
     for (const [summary, content] of details) {
-      const d = el('details', 'chhanni-detail');
+      const d = el('details', 'scrim-detail');
       d.appendChild(el('summary', null, summary));
       d.appendChild(content);
       panel.appendChild(d);
     }
 
-    // Precise about the subject. Chhanni made no request; the prompt itself is
+    // Precise about the subject. Scrim made no request; the prompt itself is
     // still on its way to whichever provider this page belongs to the moment
     // the person continues, and "nothing was sent anywhere" would be read as a
     // claim about that. It is the one sentence on this surface that the reader
     // has no way to check, so it has to be the one that is exactly true.
-    panel.appendChild(el('div', 'chhanni-foot',
-      'Checked on this device. Chhanni made no network request.'));
+    panel.appendChild(el('div', 'scrim-foot',
+      'Checked on this device. Scrim made no network request.'));
     document.body.appendChild(panel);
     makePlaceable(panel);
-    requestAnimationFrame(() => panel?.classList.add('chhanni-in'));
-    panel.querySelector('.chhanni-primary')?.focus();
+    requestAnimationFrame(() => panel?.classList.add('scrim-in'));
+    panel.querySelector('.scrim-primary')?.focus();
 
     function record(action) {
       store.record(findings.filter((f) => !f.advisory), { host: location.hostname, action })
@@ -1496,23 +1496,23 @@
    * @param {string} message
    * @param {string} kind  what this notice is about, as a stable handle for
    *   tests and for the panel's own hit-testing. Three unrelated things wear
-   *   the `chhanni-notice` class — the boot hold, the engine-failure banner
+   *   the `scrim-notice` class — the boot hold, the engine-failure banner
    *   and this — and a test that asserted on the class alone passed against
    *   a build where the response scanner never ran at all.
    */
   function showNotice(message, kind = 'general') {
     clearTimeout(noticeTimer);
     noticeEl?.remove();
-    noticeEl = el('div', 'chhanni-notice');
-    noticeEl.dataset.chhanniKind = kind;
+    noticeEl = el('div', 'scrim-notice');
+    noticeEl.dataset.scrimKind = kind;
     noticeEl.setAttribute('role', 'status');
-    noticeEl.append(el('span', 'chhanni-notice-dot'), el('span', null, message));
-    const close = el('button', 'chhanni-notice-x', '\u00d7');
+    noticeEl.append(el('span', 'scrim-notice-dot'), el('span', null, message));
+    const close = el('button', 'scrim-notice-x', '\u00d7');
     close.setAttribute('aria-label', 'Dismiss');
     close.onclick = () => { noticeEl?.remove(); noticeEl = null; };
     noticeEl.appendChild(close);
     document.body.appendChild(noticeEl);
-    requestAnimationFrame(() => noticeEl?.classList.add('chhanni-in'));
+    requestAnimationFrame(() => noticeEl?.classList.add('scrim-in'));
     noticeTimer = setTimeout(() => { noticeEl?.remove(); noticeEl = null; }, 14000);
   }
 
@@ -1536,14 +1536,14 @@
     const gaps = scanCoverage(result, 'This');
     clearTimeout(cleanTimer);
     cleanPill?.remove();
-    cleanPill = el('div', `chhanni-clean${gaps.length ? ' chhanni-clean-partial' : ''}`);
+    cleanPill = el('div', `scrim-clean${gaps.length ? ' scrim-clean-partial' : ''}`);
     cleanPill.setAttribute('role', 'status');
-    cleanPill.append(el('span', 'chhanni-clean-tick', gaps.length ? '\u25cb' : '\u2713'));
+    cleanPill.append(el('span', 'scrim-clean-tick', gaps.length ? '\u25cb' : '\u2713'));
     cleanPill.appendChild(el('span', null, gaps.length
       ? 'Checked \u2014 part of it was too large to read'
       : 'Checked \u2014 nothing found'));
     try { document.body.appendChild(cleanPill); } catch { return; }
-    requestAnimationFrame(() => cleanPill?.classList.add('chhanni-in'));
+    requestAnimationFrame(() => cleanPill?.classList.add('scrim-in'));
     cleanTimer = setTimeout(() => { cleanPill?.remove(); cleanPill = null; }, gaps.length ? 4200 : 1900);
   }
 
@@ -1597,7 +1597,7 @@
     const look = (root, depth) => {
       try {
         for (const node of root.querySelectorAll(EDITABLE)) {
-          if (node.closest && node.closest('.chhanni-selftest')) continue;
+          if (node.closest && node.closest('.scrim-selftest')) continue;
           const v = node.tagName === 'TEXTAREA' ? node.value : node.innerText;
           if (v && v.includes(TEST_VALUE)) return true;
         }
@@ -1621,7 +1621,7 @@
     if (outcome !== 'stopped') return;      // the composer watch reports the rest
     clearTimeout(selfTest.timer);
     clearInterval(selfTest.watch);
-    selfTest.setStatus('ok', 'Chhanni stopped it. The paste path on this page is working — '
+    selfTest.setStatus('ok', 'Scrim stopped it. The paste path on this page is working — '
       + 'the key never reached the message box. Close the panel behind this to discard it.');
   }
 
@@ -1634,13 +1634,13 @@
 
   function showSelfTest() {
     closeSelfTest();
-    const box = el('div', 'chhanni-selftest');
+    const box = el('div', 'scrim-selftest');
     box.setAttribute('role', 'dialog');
-    box.setAttribute('aria-label', 'Test Chhanni');
+    box.setAttribute('aria-label', 'Test Scrim');
 
-    const head = el('div', 'chhanni-selftest-head');
-    head.appendChild(el('b', null, 'Does Chhanni work on this page?'));
-    const close = el('button', 'chhanni-notice-x', '×');
+    const head = el('div', 'scrim-selftest-head');
+    head.appendChild(el('b', null, 'Does Scrim work on this page?'));
+    const close = el('button', 'scrim-notice-x', '×');
     close.setAttribute('aria-label', 'Close');
     close.onclick = closeSelfTest;
     head.appendChild(close);
@@ -1649,10 +1649,10 @@
     box.appendChild(el('p', null, 'This is a key from Amazon’s own documentation, not a real one. '
       + 'Nothing here is sent anywhere.'));
 
-    const row = el('div', 'chhanni-selftest-row');
-    const code = el('code', 'chhanni-selftest-value', TEST_LINE);
+    const row = el('div', 'scrim-selftest-row');
+    const code = el('code', 'scrim-selftest-value', TEST_LINE);
     row.appendChild(code);
-    const copy = el('button', 'chhanni-selftest-copy', 'Copy');
+    const copy = el('button', 'scrim-selftest-copy', 'Copy');
     copy.onclick = async () => {
       // A content script shares the page's clipboard permission, and this runs
       // inside a click, so the async API is allowed. The fallback is a
@@ -1676,12 +1676,12 @@
 
     box.appendChild(el('p', null, 'Now paste it into the message box.'));
 
-    const status = el('p', 'chhanni-selftest-status');
+    const status = el('p', 'scrim-selftest-status');
     box.appendChild(status);
     document.body.appendChild(box);
 
     const setStatus = (kind, text) => {
-      status.className = `chhanni-selftest-status chhanni-selftest-${kind}`;
+      status.className = `scrim-selftest-status scrim-selftest-${kind}`;
       status.textContent = text;
     };
 
@@ -1694,18 +1694,18 @@
       if (!selfTest || !testValueInComposer()) return;
       clearInterval(selfTest.watch);
       clearTimeout(selfTest.timer);
-      selfTest.setStatus('bad', 'Chhanni did NOT stop it \u2014 a known credential is sitting in the '
-        + 'message box unchallenged. Nothing is protecting this page. Check that Chhanni is not '
+      selfTest.setStatus('bad', 'Scrim did NOT stop it \u2014 a known credential is sitting in the '
+        + 'message box unchallenged. Nothing is protecting this page. Check that Scrim is not '
         + 'switched off, then reload the page.');
     }, 250);
 
     if (engineState === 'failed') {
-      setStatus('bad', 'Chhanni’s engine did not load on this page, so nothing is being checked. '
+      setStatus('bad', 'Scrim’s engine did not load on this page, so nothing is being checked. '
         + 'Reload the extension.');
       return;
     }
     if (engineState === 'loading') {
-      setStatus('wait', 'Chhanni is still starting. Give it a moment, then paste.');
+      setStatus('wait', 'Scrim is still starting. Give it a moment, then paste.');
     } else {
       setStatus('wait', 'Waiting for the paste…');
     }
@@ -2109,7 +2109,7 @@
    * A Slack incoming webhook is `high`. So is a SendGrid key, a Twilio key, a
    * Notion token, a Grafana token, an IBAN — twenty-one shapes that are
    * unmistakably live credentials, every one of which the model could echo
-   * back into a conversation, and about every one of which Chhanni said
+   * back into a conversation, and about every one of which Scrim said
    * nothing at all. "Critical" is a severity ranking for the person's own
    * outgoing message; it was never a definition of what matters in a reply.
    *
@@ -2211,23 +2211,23 @@
          * the day somebody adds `externally_connectable` for some unrelated
          * reason, this listener would start answering questions about the
          * page to whoever asked, and nothing else in the file would change
-         * to warn them. A reply that names what Chhanni could not read is a
+         * to warn them. A reply that names what Scrim could not read is a
          * small map of where to hide something.
          */
         if (!sender || sender.id !== chrome.runtime.id) return undefined;
-        if (msg && msg.type === 'chhanni:self-test') {
+        if (msg && msg.type === 'scrim:self-test') {
           try { showSelfTest(); reply({ shown: true, engine: engineState }); }
           catch { reply({ shown: false }); }
           return true;
         }
-        if (!msg || msg.type !== 'chhanni:page-state') return undefined;
+        if (!msg || msg.type !== 'scrim:page-state') return undefined;
         reply({
           engine: engineState,
           watchingResponses: policy?.watchResponses !== false && policy?.mode !== 'off',
           sweepLimit,
           // Characters of transcript above the history budget. Not a
           // performance statistic: it is the part of this conversation
-          // Chhanni has not read and is not going to.
+          // Scrim has not read and is not going to.
           historyUnread: unreadHistory(),
           // True while an administrator's policy has not been read yet, so
           // what is running is the person's own settings.
@@ -2402,7 +2402,7 @@
       if (file.size > MAX_FILE) {
         reports.push({
           file, ...nothingFound(), status: 'opaque', kind: 'oversize', text: '',
-          reason: `${mb(file.size)} is past the ${mb(MAX_FILE)} Chhanni will read inside a page, so this file was not inspected at all.`,
+          reason: `${mb(file.size)} is past the ${mb(MAX_FILE)} Scrim will read inside a page, so this file was not inspected at all.`,
         });
         continue;
       }
@@ -2525,7 +2525,7 @@
       if (coverage.length && policy.mode !== 'off') {
         showNotice(coverage.length === 1
           ? coverage[0]
-          : `Chhanni could not read ${coverage.length} of these files. Check them yourself before sending.`,
+          : `Scrim could not read ${coverage.length} of these files. Check them yourself before sending.`,
         'coverage');
       }
       onAllow(files);
@@ -2738,14 +2738,14 @@
           ? 'The change did not remove everything that stopped the send. '
             + 'Edit the message yourself before sending.'
           : !inPlace && target.tagName !== 'TEXTAREA'
-            ? 'Chhanni could not edit this message box in place, and replacing it '
+            ? 'Scrim could not edit this message box in place, and replacing it '
               + 'wholesale would have flattened the formatting — code blocks, lists, '
               + 'links. Your message is untouched. Remove the value yourself, or send '
               + 'as-is if you meant to.'
             : 'The message box did not accept the change — this editor may have '
               + 'reverted it. Edit the message yourself before sending.';
         showCannotInspect({
-          what: `Chhanni could not ${what} this safely, so it did not send.`,
+          what: `Scrim could not ${what} this safely, so it did not send.`,
           detail,
           onProceed: () => { approveSend(via, readComposer(target), target); resend(); },
         });
@@ -2812,7 +2812,7 @@
     const hit = eventTarget(e);
     if (!hit || !hit.closest) return;
     // Never act on our own surface.
-    if (hit.closest('.chhanni-panel, .chhanni-notice')) return;
+    if (hit.closest('.scrim-panel, .scrim-notice')) return;
     let control;
     try { control = hit.closest(SEND_SELECTOR); } catch { return; }
     if (!control || !isSendControl(control)) return;

@@ -74,8 +74,8 @@ export function page(md, version) {
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chhanni — Privacy</title>
-<meta name="description" content="What Chhanni stores, where it stores it, and what it never sends.">
+<title>Scrim — Privacy</title>
+<meta name="description" content="What Scrim stores, where it stores it, and what it never sends.">
 <style>
   :root {
     color-scheme: light dark;
@@ -112,7 +112,7 @@ export function page(md, version) {
 </style>
 <main>
 ${render(md)}
-<footer>Chhanni ${escape(version)} &middot; generated from PRIVACY.md &middot;
+<footer>Scrim ${escape(version)} &middot; generated from PRIVACY.md &middot;
 this page is the policy, not a summary of it.</footer>
 </main>
 </html>

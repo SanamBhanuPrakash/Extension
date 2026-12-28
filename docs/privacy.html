@@ -2,8 +2,8 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chhanni — Privacy</title>
-<meta name="description" content="What Chhanni stores, where it stores it, and what it never sends.">
+<title>Scrim — Privacy</title>
+<meta name="description" content="What Scrim stores, where it stores it, and what it never sends.">
 <style>
   :root {
     color-scheme: light dark;
@@ -40,20 +40,20 @@
 </style>
 <main>
 <h1>Privacy Policy</h1>
-<p><strong>Chhanni</strong> — last updated 26 September 2026.</p>
+<p><strong>Scrim</strong> — last updated 26 September 2026.</p>
 <h2>The short version</h2>
-<p>Chhanni does not collect, transmit, sell or share any data. It has no server, no analytics, no crash reporting and no network permission. **Nothing you type, paste or attach is ever sent to Chhanni, its developer, or anyone else.** That sentence is about Chhanni, and the distinction matters enough to spell out. Your prompt *does* leave your browser — it goes to OpenAI, Anthropic, Google, Microsoft or whichever AI service you are using, the moment you send it, under that service's own privacy policy. That is the point of typing it, and Chhanni cannot change it. What Chhanni does is run in the moment before it happens and tell you what is in there. A tool that said "nothing ever leaves your browser" would be making a true claim about itself in words that will be read as a claim about your data. For a product whose only asset is being believed, that is not a trade worth making, so the sentence does not appear anywhere in this project.</p>
+<p>Scrim does not collect, transmit, sell or share any data. It has no server, no analytics, no crash reporting and no network permission. **Nothing you type, paste or attach is ever sent to Scrim, its developer, or anyone else.** That sentence is about Scrim, and the distinction matters enough to spell out. Your prompt *does* leave your browser — it goes to OpenAI, Anthropic, Google, Microsoft or whichever AI service you are using, the moment you send it, under that service's own privacy policy. That is the point of typing it, and Scrim cannot change it. What Scrim does is run in the moment before it happens and tell you what is in there. A tool that said "nothing ever leaves your browser" would be making a true claim about itself in words that will be read as a claim about your data. For a product whose only asset is being believed, that is not a trade worth making, so the sentence does not appear anywhere in this project.</p>
 <h2>What it does</h2>
-<p>Chhanni inspects text you paste or type into an AI chat page, and the files you attach there, and tells you if it contains credentials, personal data or confidential material. All of this happens inside your browser, on your device, while you are looking at it. Attachments are read in the page. A Word, Excel, PowerPoint or OpenDocument file is decompressed and its text extracted; a PDF's text is extracted; a photograph's EXIF metadata is read. None of it is uploaded anywhere, and no library is downloaded to do it — the decompression is a browser feature (<code>DecompressionStream</code>) and everything else is code in the extension package. There is no OCR. Text that exists only as pixels — a screenshot, a scanned contract — is not read, and Chhanni says so by name rather than staying silent.</p>
+<p>Scrim inspects text you paste or type into an AI chat page, and the files you attach there, and tells you if it contains credentials, personal data or confidential material. All of this happens inside your browser, on your device, while you are looking at it. Attachments are read in the page. A Word, Excel, PowerPoint or OpenDocument file is decompressed and its text extracted; a PDF's text is extracted; a photograph's EXIF metadata is read. None of it is uploaded anywhere, and no library is downloaded to do it — the decompression is a browser feature (<code>DecompressionStream</code>) and everything else is code in the extension package. There is no OCR. Text that exists only as pixels — a screenshot, a scanned contract — is not read, and Scrim says so by name rather than staying silent.</p>
 <h2>What it stores</h2>
 <p>Three things, all in your own browser profile:</p>
 <ol>
 <li><strong>Your preferences</strong> (<code>chrome.storage.sync</code>) — which detectors are on and how aggressively to interrupt. If you are signed into your browser, your browser may sync these between your own devices. They say how cautious you are and nothing about what you work on.</li>
 </ol>
 <ol>
-<li><strong>Your allowlist</strong> (<code>chrome.storage.local</code>) — the values you have told Chhanni never to flag. This is kept **on this device only and is never synchronised**, because it is the one setting made entirely of strings you typed *because* they are sensitive: a customer's address, an internal codename, a shared test credential.</li>
+<li><strong>Your allowlist</strong> (<code>chrome.storage.local</code>) — the values you have told Scrim never to flag. This is kept **on this device only and is never synchronised**, because it is the one setting made entirely of strings you typed *because* they are sensitive: a customer's address, an internal codename, a shared test credential.</li>
 </ol>
-<p>   Earlier versions put the allowlist in <code>chrome.storage.sync</code> along with    everything else, which meant your browser replicated it. That was wrong and    is fixed: if your profile had already synced one, Chhanni moves it to local    storage on first run, deletes the synchronised copy, and tells you on the    settings page that it did.</p>
+<p>   Earlier versions put the allowlist in <code>chrome.storage.sync</code> along with    everything else, which meant your browser replicated it. That was wrong and    is fixed: if your profile had already synced one, Scrim moves it to local    storage on first run, deletes the synchronised copy, and tells you on the    settings page that it did.</p>
 <ol>
 <li><strong>A local history of what was caught</strong> (<code>chrome.storage.local</code>) — up to 120 recent detections. Each entry holds the detector's name, the severity, the site, the time, a <strong>masked</strong> preview (for example <code>AKI************PLE</code>), and a fingerprint. <strong>The actual secret is never stored.</strong> This history is deliberately kept out of browser sync, and you can erase it at any time from the toolbar popup with <strong>Clear history</strong>.</li>
 </ol>
@@ -70,16 +70,16 @@
 <li>It does not use your data for any purpose unrelated to showing you what is in your own prompt.</li>
 </ul>
 <h2>Permissions</h2>
-<p>| Permission | Why | |---|---| | <code>storage</code> | To remember your settings and your local detection history. | | <code>scripting</code> | So that, if you press <strong>"Watch this site too"</strong> in the popup, Chhanni can start checking a site it does not ship with — your company's own AI tool, for instance. It is used for nothing else, and it grants no network access. | | Host access to listed AI chat sites | To read the text in the composer *on that page only*, so it can be checked before you send it. Chhanni transmits none of it; the AI service still receives whatever you choose to send, as it always did. | | Optional host access to a site you add | Requested only when you press that button, for the one site you are on. You can revoke it from the same popup, or from your browser's extension settings. | There are no other permissions. In particular there is no <code>webRequest</code>, no <code>declarativeNetRequest</code>, no <code>cookies</code>, no <code>history</code> and no <code>downloads</code>, and an automated test fails the build if any of them is ever added.</p>
+<p>| Permission | Why | |---|---| | <code>storage</code> | To remember your settings and your local detection history. | | <code>scripting</code> | So that, if you press <strong>"Watch this site too"</strong> in the popup, Scrim can start checking a site it does not ship with — your company's own AI tool, for instance. It is used for nothing else, and it grants no network access. | | Host access to listed AI chat sites | To read the text in the composer *on that page only*, so it can be checked before you send it. Scrim transmits none of it; the AI service still receives whatever you choose to send, as it always did. | | Optional host access to a site you add | Requested only when you press that button, for the one site you are on. You can revoke it from the same popup, or from your browser's extension settings. | There are no other permissions. In particular there is no <code>webRequest</code>, no <code>declarativeNetRequest</code>, no <code>cookies</code>, no <code>history</code> and no <code>downloads</code>, and an automated test fails the build if any of them is ever added.</p>
 <h2>Your data, your control</h2>
 <p>Everything is local. Uninstalling the extension removes all of it. **Clear history** in the popup erases the detection log immediately. Turning individual detectors off, or switching the extension off entirely, is in Settings.</p>
 <h2>Children</h2>
-<p>Chhanni is a developer and workplace tool. It is not directed at children and collects no data from anyone, of any age.</p>
+<p>Scrim is a developer and workplace tool. It is not directed at children and collects no data from anyone, of any age.</p>
 <h2>Changes</h2>
 <p>Material changes to this policy will be published in this file and in the extension's store listing before they take effect. Because the extension collects nothing, any future change that introduced collection would be a fundamental change of character and would be announced as such.</p>
 <h2>Contact</h2>
 <p>Open an issue on the project repository.</p>
-<footer>Chhanni 0.4.0 &middot; generated from PRIVACY.md &middot;
+<footer>Scrim 0.4.0 &middot; generated from PRIVACY.md &middot;
 this page is the policy, not a summary of it.</footer>
 </main>
 </html>

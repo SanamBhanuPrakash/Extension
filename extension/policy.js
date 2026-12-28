@@ -8,13 +8,13 @@
  *
  * The whole policy used to go there, allowlist included — and the allowlist is
  * the one field made entirely of strings the person typed because they are
- * sensitive. "Never treat this as a finding" is how you tell Chhanni about a
+ * sensitive. "Never treat this as a finding" is how you tell Scrim about a
  * customer's email address, an internal codename, a shared test credential, a
  * project nobody outside the company knows the name of. Every one of those was
  * being replicated off the device by a product whose central claim is that
  * nothing leaves it.
  *
- * The claim was not false about Chhanni's own behaviour — there is still no
+ * The claim was not false about Scrim's own behaviour — there is still no
  * `fetch` in this codebase and no network permission in the manifest. It was
  * false about the outcome, which is the only thing a person actually cares
  * about, and "our code makes no request" is not an answer to "does my

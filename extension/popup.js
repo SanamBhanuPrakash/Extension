@@ -65,7 +65,7 @@ async function renderCoverage(tab, on) {
   try { url = tab?.url ? new URL(tab.url) : null; } catch { /* about:blank, chrome:// */ }
 
   if (!url || !/^https?:$/.test(url.protocol)) {
-    line.textContent = 'This is not a web page Chhanni can watch.';
+    line.textContent = 'This is not a web page Scrim can watch.';
     return { host: null, watching: false };
   }
 
@@ -83,10 +83,10 @@ async function renderCoverage(tab, on) {
   if (builtIn || added) {
     const state = document.createElement('span');
     state.className = on ? 'ok' : 'idle';
-    state.textContent = on ? ' is watched' : ' is watched, but Chhanni is switched off';
+    state.textContent = on ? ' is watched' : ' is watched, but Scrim is switched off';
     line.append(state, document.createTextNode(
       builtIn
-        ? ` — one of ${builtInMatches().length} sites Chhanni ships with.`
+        ? ` — one of ${builtInMatches().length} sites Scrim ships with.`
         : ' — you added this one.'));
     if (added) remove.hidden = false;
   } else {
@@ -94,7 +94,7 @@ async function renderCoverage(tab, on) {
     state.className = 'idle';
     state.textContent = ' is not watched';
     line.append(state, document.createTextNode(
-      ` — Chhanni ships with ${builtInMatches().length} AI sites and is idle on everything else, including anything your organisation self-hosts.`));
+      ` — Scrim ships with ${builtInMatches().length} AI sites and is idle on everything else, including anything your organisation self-hosts.`));
     add.hidden = false;
   }
 
@@ -106,7 +106,7 @@ async function renderCoverage(tab, on) {
 /**
  * What is true of *this tab*, as opposed to this configuration.
  *
- * Everything above is read from the manifest: it says which sites Chhanni is
+ * Everything above is read from the manifest: it says which sites Scrim is
  * set up to watch. That is a fact about configuration and the popup has
  * always been able to state it. It says nothing about whether the scanner
  * actually managed to read the page in front of you, and on a large enough
@@ -123,11 +123,11 @@ async function renderCoverage(tab, on) {
  * already said in plainer words.
  */
 const SWEEP_REASON = {
-  nodes: 'This page is too large for Chhanni to read in full, so replies inside '
+  nodes: 'This page is too large for Scrim to read in full, so replies inside '
        + 'custom elements are not being watched. What you send is still checked completely.',
-  roots: 'This page has more custom elements than Chhanni reads, so some replies '
+  roots: 'This page has more custom elements than Scrim reads, so some replies '
        + 'are not being watched. What you send is still checked completely.',
-  dom: 'Chhanni could not read this page\u2019s text, so replies here are not being '
+  dom: 'Scrim could not read this page\u2019s text, so replies here are not being '
      + 'watched. What you send is still checked completely.',
 };
 
@@ -141,7 +141,7 @@ async function renderPageState(tab, watching) {
 
   let state = null;
   try {
-    state = await chrome.tabs.sendMessage(tab.id, { type: 'chhanni:page-state' });
+    state = await chrome.tabs.sendMessage(tab.id, { type: 'scrim:page-state' });
   } catch { return; }          // no content script in this tab
   if (!state) return;
 
@@ -150,13 +150,13 @@ async function renderPageState(tab, watching) {
    *
    * This button appears exactly when a content script answered from this tab,
    * because that is the only case where the test can run. Offering it on a
-   * page Chhanni is not in would be inviting somebody to run a test that
+   * page Scrim is not in would be inviting somebody to run a test that
    * cannot produce an answer, which is worse than not offering one.
    */
   test.hidden = false;
   test.onclick = async () => {
     try {
-      await chrome.tabs.sendMessage(tab.id, { type: 'chhanni:self-test' });
+      await chrome.tabs.sendMessage(tab.id, { type: 'scrim:self-test' });
       window.close();           // the card is on the page; the popup is in the way
     } catch {
       test.textContent = 'Could not reach this page';
@@ -164,7 +164,7 @@ async function renderPageState(tab, watching) {
   };
 
   if (state.engine === 'failed') {
-    line.textContent = 'Chhanni\u2019s engine failed to load on this page. Nothing here is being checked.';
+    line.textContent = 'Scrim\u2019s engine failed to load on this page. Nothing here is being checked.';
     line.hidden = false;
     return;
   }
@@ -174,7 +174,7 @@ async function renderPageState(tab, watching) {
   if (reason) { line.textContent = reason; line.hidden = false; return; }
 
   // A conversation longer than the history budget. Saying nothing here would
-  // let "Chhanni is watching this page" stand for "Chhanni has read this
+  // let "Scrim is watching this page" stand for "Scrim has read this
   // page", and on a two-week-old thread those are different claims.
   //
   // The floor is there because a few hundred words of unread transcript is
@@ -183,14 +183,14 @@ async function renderPageState(tab, watching) {
   // printing it to the character would dress a guess up as a count.
   if (state.historyUnread > 3000) {
     const words = Math.round(state.historyUnread / 6 / 100) * 100;
-    line.textContent = 'This conversation is longer than Chhanni reads back. Roughly '
+    line.textContent = 'This conversation is longer than Scrim reads back. Roughly '
       + `${words.toLocaleString()} words further up have not been checked for anything a `
       + 'reply might contain. What you send is still checked completely.';
     line.hidden = false;
   }
 }
 
-const scriptId = (origin) => `chhanni-${origin.replace(/[^a-z0-9]/gi, '-')}`;
+const scriptId = (origin) => `scrim-${origin.replace(/[^a-z0-9]/gi, '-')}`;
 
 /** Ask for the origin, then register the same content script the manifest does. */
 async function watch(origin, tab) {

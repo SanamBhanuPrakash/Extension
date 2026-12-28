@@ -48,7 +48,7 @@ catch threw again assigning to a `let` in the same dead zone, and the
 rejection took `userPolicy()` down with it.
 
 Every boot therefore fell through to the defaults: somebody who had chosen
-`strict`, or switched Chhanni `off`, silently got `warn`. No error anywhere.
+`strict`, or switched Scrim `off`, silently got `warn`. No error anywhere.
 Four cases went red — `strict` passing a lone email, `strict` accepting an
 uninspected file, `off` raising a panel, and the self-test reporting a guard
 that was not working — and the fix is that module state now lives at the top
@@ -405,11 +405,11 @@ tells the three failure modes apart instead of blaming the editor every time.
 replicates it to every browser the person is signed into. The options page
 wrote the whole policy there, and the policy contains the **allowlist** — the
 one field made entirely of strings somebody typed *because they are
-sensitive*. "Never treat this as a finding" is how you tell Chhanni about a
+sensitive*. "Never treat this as a finding" is how you tell Scrim about a
 customer's email address, an internal codename, a shared test credential, a
 project whose name is not public.
 
-The claim was never false about Chhanni's own behaviour. There is no `fetch`
+The claim was never false about Scrim's own behaviour. There is no `fetch`
 in this codebase, no network permission in the manifest, and CI fails the
 build if a shipped module references a network API. It was false about the
 **outcome**, which is the only thing anybody cares about, and "our code makes
@@ -504,7 +504,7 @@ And the two design questions that prompted the audit, answered in [decision
 39](docs/DECISIONS.md): Google Sans Flex **is** OFL-1.1 (confirmed in
 `google/fonts`, not from the coverage of its release, some of which says "no
 attribution required" and is wrong in exactly the way the bug above was
-wrong). It is still the wrong choice, and so is Material 3. Chhanni draws a
+wrong). It is still the wrong choice, and so is Material 3. Scrim draws a
 panel on top of somebody else's product, and four of the twenty-three are
 Google's. A warning rendered in Google's typeface and design language, on top
 of Gemini, reads as something Google shipped — and the one thing this
@@ -526,7 +526,7 @@ There is a test now. A button in the popup raises a card on the page with a
 line to copy; you paste it into your own message box, through the real paste
 path, and the card says what happened. Three things get proved separately: the
 card appearing means the content script is injected here, the status means the
-engine finished loading, and "Chhanni stopped it" means the paste path
+engine finished loading, and "Scrim stopped it" means the paste path
 intercepted a known credential.
 
 The value is `AKIAIOSFODNN7EXAMPLE`, which AWS publishes in its own
@@ -545,12 +545,12 @@ top-left, clear of the panel at bottom-right so both can be read at once.
 
 Also: the page-state message the popup uses now checks that the sender is this
 extension. The manifest has no `externally_connectable`, so nothing can reach
-it today — but a reply naming what Chhanni could not read is a small map of
+it today — but a reply naming what Scrim could not read is a small map of
 where to hide something, and the day somebody adds that key for an unrelated
 reason, nothing else in the file would warn them.
 
 
-### A Kubernetes Secret is Base64, and Chhanni could not read one
+### A Kubernetes Secret is Base64, and Scrim could not read one
 
 Measured on `AWS_ACCESS_KEY_ID=AKIA…`: **nine of fourteen encodings of the
 same assignment produced verdict `clean`.** Base64 was one of them, and that
@@ -654,7 +654,7 @@ available:
 Fifty-eight seconds — not of being wrong, because the holding listeners are
 attached long before and nothing leaked, but of a tool that answers every paste
 with *still starting, that was held*. Open a long conversation, paste a key,
-and Chhanni told you to wait a minute.
+and Scrim told you to wait a minute.
 
 Readiness depends on the person's own settings now. A profile that has never
 seen managed policy reads it in the background; if it turns out to exist, that
@@ -665,7 +665,7 @@ is remembered and every later load waits for it.
 A Slack incoming webhook is `high`. So is a SendGrid key, a Twilio key, a
 Notion token, a Grafana token, an IBAN — twenty-one shapes that are
 unmistakably live credentials, every one of which a model can echo back into a
-conversation, and about every one of which Chhanni said nothing at all.
+conversation, and about every one of which Scrim said nothing at all.
 
 `high` is reported now, minus what would make it noise: the ten advisory
 context detectors, `jwt` and `bearer_header` (a shape, not a vendor — a reply
@@ -698,7 +698,7 @@ imposes — the first version reported a 960 ms "cliff" that was entirely its ow
 windowing. And the budgets are deltas, because at 4x throttle that fixture
 blocks for about four seconds with nothing installed at all.
 
-The uncomfortable numbers are kept too. At 4x on the 1500-turn fixture Chhanni
+The uncomfortable numbers are kept too. At 4x on the 1500-turn fixture Scrim
 adds **+1,129 ms** of blocking across a streaming reply and holds a Send click
 **+273 ms** longer than the page would have by itself — the second of those is
 past the budget this project set, and is recorded rather than quietly
@@ -883,8 +883,8 @@ the button is pressed:
 - a file that can be neither rewritten nor stripped comes back unchanged, and
   the panel says so.
 
-`chhanni strip photo.jpg` does the same from the command line, and
-`chhanni scan` reads documents too.
+`scrim strip photo.jpg` does the same from the command line, and
+`scrim scan` reads documents too.
 
 ### Measured against 87,306 files
 

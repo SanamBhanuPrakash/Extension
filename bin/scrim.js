@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 /**
- * Chhanni CLI.
+ * Scrim CLI.
  *
  * The same engine the extension runs, on the command line — so the rule that
  * stops you pasting a key into a chat box can also stop you committing it.
  *
- *   chhanni scan src/ .env            scan paths
- *   chhanni scan contract.docx        scan a document, not just its name
- *   cat prompt.txt | chhanni scan     scan stdin
- *   chhanni redact < prompt.txt       print the safe version
- *   chhanni strip photo.jpg           write a copy without its metadata
+ *   scrim scan src/ .env            scan paths
+ *   scrim scan contract.docx        scan a document, not just its name
+ *   cat prompt.txt | scrim scan     scan stdin
+ *   scrim redact < prompt.txt       print the safe version
+ *   scrim strip photo.jpg           write a copy without its metadata
  *
  * Attachments go through the same extraction the extension uses, so a PDF, a
  * DOCX, an XLSX, a PPTX, an ODT or a photograph's EXIF is read here too. What
@@ -18,7 +18,7 @@
  * scanner, because it is trusted.
  *
  * Exit codes: 0 clean, 1 findings, 2 findings at blocking severity.
- * That makes `chhanni scan . || exit 1` a usable pre-commit hook.
+ * That makes `scrim scan . || exit 1` a usable pre-commit hook.
  */
 import { readFileSync, writeFileSync, statSync, readdirSync } from 'node:fs';
 import { join, relative, basename, extname } from 'node:path';
@@ -70,12 +70,12 @@ function readStdin() {
 }
 
 function usage() {
-  console.log(`${bold('chhanni')} — a sieve for everything you paste into an AI
+  console.log(`${bold('scrim')} — a sieve for everything you paste into an AI
 
-  chhanni scan [paths...]     scan files or directories (stdin if no paths)
-  chhanni redact [file]       print the input with secrets replaced
-  chhanni strip <image...>    rewrite a JPEG or PNG without its metadata
-  chhanni rules               list every detector
+  scrim scan [paths...]     scan files or directories (stdin if no paths)
+  scrim redact [file]       print the input with secrets replaced
+  scrim strip <image...>    rewrite a JPEG or PNG without its metadata
+  scrim rules               list every detector
 
   --json        machine-readable findings
   --quiet       only print the summary line
@@ -114,19 +114,19 @@ if (command === 'rules') {
 }
 
 if (command === 'redact') {
-  // A document goes through extraction first, so `chhanni redact deal.docx`
+  // A document goes through extraction first, so `scrim redact deal.docx`
   // prints the safe text rather than a wall of ZIP bytes. What comes out is
   // text, never a rewritten .docx: see rewriteMode() for why.
   let text;
   if (paths[0]) {
     const doc = await extractDocument(new Uint8Array(readFileSync(paths[0])), paths[0]);
     if (doc.status === 'opaque' && !doc.text) {
-      console.error(red(`chhanni: ${doc.reason || 'nothing readable in this file'}`));
+      console.error(red(`scrim: ${doc.reason || 'nothing readable in this file'}`));
       process.exit(3);
     }
     text = doc.text;
     if (doc.status !== 'readable' && process.stderr.isTTY) {
-      console.error(dim(`chhanni: ${doc.reason || 'partially read'}`));
+      console.error(dim(`scrim: ${doc.reason || 'partially read'}`));
     }
   } else {
     text = readStdin();
@@ -134,7 +134,7 @@ if (command === 'redact') {
   const { text: out, map } = redact(text);
   process.stdout.write(out);
   if (map.length && process.stderr.isTTY) {
-    console.error(dim(`\nchhanni: replaced ${map.length} value${map.length === 1 ? '' : 's'}`));
+    console.error(dim(`\nscrim: replaced ${map.length} value${map.length === 1 ? '' : 's'}`));
   }
   process.exit(0);
 }
@@ -146,7 +146,7 @@ if (command === 'redact') {
 // PNG's ancillary chunks are dropped and the image data is copied through, so
 // the picture is byte-for-byte the one you had.
 if (command === 'strip') {
-  if (!paths.length) { console.error('chhanni strip: name at least one image'); process.exit(64); }
+  if (!paths.length) { console.error('scrim strip: name at least one image'); process.exit(64); }
   let changed = 0;
   for (const file of paths) {
     let bytes;
@@ -244,7 +244,7 @@ for (const target of targets) {
   if (note) console.log(`  ${yellow('metadata')} ${note}`);
   if (speak) console.log(`  ${dim('not read')} ${reason || 'nothing readable in this file'}`);
   if (rewriteMode(target).mode === 'strip') {
-    console.log(`  ${dim('fix     ')} ${dim(`chhanni strip ${name}`)}`);
+    console.log(`  ${dim('fix     ')} ${dim(`scrim strip ${name}`)}`);
   }
   console.log();
 }

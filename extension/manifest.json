@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Chhanni \u2014 sieve your prompts",
+  "name": "Scrim \u2014 a mesh for your prompts",
   "version": "0.4.0",
-  "description": "Checks your prompts and attachments for credentials and personal data before you send them. Chhanni itself sends nothing anywhere.",
+  "description": "Catches credentials and personal data in your prompts and attachments before you send them. Scrim itself sends nothing anywhere.",
   "permissions": [
     "storage",
     "scripting"
@@ -88,7 +88,7 @@
     "open_in_tab": true
   },
   "action": {
-    "default_title": "Chhanni",
+    "default_title": "Scrim",
     "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/icon-16.png",

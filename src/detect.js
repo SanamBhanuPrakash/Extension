@@ -518,7 +518,7 @@ export function scan(input, policy = {}) {
             match: text.slice(run.start, run.end),
             encoded: { how: run.how, depth: run.depth },
             note: `${f.note ? `${f.note} ` : ''}Hidden by ${run.how}`
-              + `${run.depth ? `, ${run.depth + 1} layers deep` : ''}. Chhanni decoded it to read it; `
+              + `${run.depth ? `, ${run.depth + 1} layers deep` : ''}. Scrim decoded it to read it; `
               + 'redacting replaces the whole encoded value.',
             line: line(run.start),
           });

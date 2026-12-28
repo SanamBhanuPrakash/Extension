@@ -145,7 +145,7 @@ for (const target of TARGETS) {
     process.exit(1);
   }
 
-  const out = join(root, 'dist', `chhanni-${target}-${pkg.version}.zip`);
+  const out = join(root, 'dist', `scrim-${target}-${pkg.version}.zip`);
   const { bytes, count } = zip(dir);
   const digest = createHash('sha256').update(bytes).digest('hex');
 

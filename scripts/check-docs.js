@@ -113,12 +113,12 @@ if (pkg.version !== manifest.version) {
 
 // ── claims about where data goes, which must name their subject ──────────
 //
-// "Nothing ever leaves your browser" is true of Chhanni and false about the
+// "Nothing ever leaves your browser" is true of Scrim and false about the
 // user's prompt, which goes to the AI provider the moment they send it. It is
 // the single most dangerous sentence this project can write, because it is the
 // one a reader cannot check, so it is checked here instead.
 const SUBJECTLESS = [
-  /nothing (?:you type|is|was) (?:ever )?(?:sent|transmitted)(?! to Chhanni)/i,
+  /nothing (?:you type|is|was) (?:ever )?(?:sent|transmitted)(?! to Scrim)/i,
   /never leaves your browser/i,
   /nothing (?:ever )?leaves your (?:browser|machine|device)/i,
   /nothing was sent anywhere/i,
@@ -143,7 +143,7 @@ for (const file of COPY_SURFACES) {
     }
   }
 }
-if (!subjectless) checks.push('every claim about sending names Chhanni as its subject');
+if (!subjectless) checks.push('every claim about sending names Scrim as its subject');
 
 // ── the permission count the UI states must be the one the manifest asks ──
 const stated = read('extension/options.html').match(/asks for (one|two|three) permissions?/);

@@ -1,7 +1,7 @@
 /**
  * Deterministic byte mutation, for hostile-input testing.
  *
- * Chhanni became a parser engine without becoming a parser *project*: it now
+ * Scrim became a parser engine without becoming a parser *project*: it now
  * reads ZIP central directories, OOXML, PDF content streams, TIFF IFDs and PNG
  * chunks, all from attacker-supplied bytes, and until this file existed none of
  * that had ever been handed anything malformed.

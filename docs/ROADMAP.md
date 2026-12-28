@@ -189,7 +189,7 @@ reported back. No telemetry, in any generation, ever.
   already sell. Competing with them on their terms means losing on their terms.
 - **Blocking that cannot be overridden.** "Send as-is" stays. A control people
   cannot override is a control people uninstall.
-- **Claiming compliance.** Chhanni names the regime a finding sits under. It
+- **Claiming compliance.** Scrim names the regime a finding sits under. It
   does not make anyone compliant with anything, and should never be sold as if
   it did.
 
@@ -253,7 +253,7 @@ Not notifications, badges, streaks or nagging. The retention argument is a
 sequence somebody experiences for themselves:
 
 > I was about to send something I shouldn't have.
-> Chhanni caught it.
+> Scrim caught it.
 > I fixed it in one click.
 > **The task still worked.**
 > I trust it enough to leave installed.

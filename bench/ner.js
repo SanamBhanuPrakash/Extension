@@ -88,7 +88,7 @@ if (flag('--json')) {
 const pct = (x) => `${(x * 100).toFixed(1)}%`;
 const paint = (x) => (x >= 0.95 ? green : x >= 0.85 ? yellow : red)(pct(x));
 
-console.log(bold('\nChhanni — names and addresses in prose'));
+console.log(bold('\nScrim — names and addresses in prose'));
 console.log(dim(`${DOCUMENTS.length} annotated documents · ${DOCUMENTS.filter((d) => !d.names.length && !d.addresses.length).length} of them hard negatives\n`));
 
 for (const [label, m] of [['names', names], ['addresses', addresses]]) {

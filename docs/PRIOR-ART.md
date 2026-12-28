@@ -37,7 +37,7 @@ numbers for secret detection come from academic work on source-code scanners
 recall. **No tool in that study achieves both.** The paper's conclusion is that
 regex-and-entropy approaches reach high recall at poor precision.
 
-Chhanni ships `bench/`, a seeded reproducible corpus, and measures **100%
+Scrim ships `bench/`, a seeded reproducible corpus, and measures **100%
 precision and 100% recall over 4,244 cases** — and then says, in the same
 breath, that a corpus written by the author of the rules is the number you
 should distrust, which is why `bench/wild.js` measures one alarm every 247
@@ -55,7 +55,7 @@ Nightfall and LayerX are sold to security teams, so they necessarily send
 findings to a console. That is the product. It also means the tool that
 inspects your credentials holds a network handle.
 
-Chhanni requests one permission, `storage`, has no service worker, and a test
+Scrim requests one permission, `storage`, has no service worker, and a test
 fails the build if any shipped module references `fetch`, `XMLHttpRequest`,
 `sendBeacon`, `WebSocket` or `EventSource`. That is not better than enterprise
 DLP — it is a different buyer. An engineer who wants this on their own laptop
@@ -80,7 +80,7 @@ Everyone matches patterns. Very little is done with what the matched value
 ### 4. Indian and non-Western identifiers are poorly served
 
 Presidio and the Western commercial tools have thin coverage here, and India's
-DPDP Act 2023 makes it consequential. Chhanni validates **Aadhaar** (Verhoeff),
+DPDP Act 2023 makes it consequential. Scrim validates **Aadhaar** (Verhoeff),
 **GSTIN** (mod-36 check character and state code), **PAN**, **IFSC**, **UPI VPA**
 against real PSP handles, and Indian driving licence — alongside **CPF/CNPJ**
 (Brazil), **SIN** (Canada), **NINO** (UK), **ABN/TFN** (Australia), **EU VAT**,

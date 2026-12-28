@@ -17,4 +17,4 @@ for (const file of readdirSync(join(root, 'src'))) {
   copyFileSync(join(root, 'src', file), join(out, file));
   n++;
 }
-console.log(`chhanni: copied ${n} engine modules into extension/engine/`);
+console.log(`scrim: copied ${n} engine modules into extension/engine/`);

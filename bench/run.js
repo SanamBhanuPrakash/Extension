@@ -99,7 +99,7 @@ if (flag('--json')) {
   process.exit(fp + fn === 0 ? 0 : 1);
 }
 
-console.log(bold('\nChhanni benchmark'));
+console.log(bold('\nScrim benchmark'));
 console.log(dim(`seed ${seed} · ${corpus.length} cases · ${corpus.filter((x) => x.expect.length).length} positive · ${corpus.filter((x) => !x.expect.length).length} hard negative\n`));
 
 const paint = (x) => (x >= 0.99 ? green : x >= 0.95 ? yellow : red)(pct(x));

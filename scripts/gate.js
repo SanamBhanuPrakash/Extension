@@ -374,14 +374,14 @@ gate('VALIDATION', 'alarm rate measured on third-party source', () => {
    * this project refuses to make about anything else.
    *
    * The corpus is third-party source nobody wrote for this benchmark, so it
-   * cannot be committed. Its location comes from `CHHANNI_WILD`, and its
+   * cannot be committed. Its location comes from `SCRIM_WILD`, and its
    * absence is `BLOCKED` with the command to fix it — portable, and honest on
    * a machine that does not have it.
    */
-  const corpus = process.env.CHHANNI_WILD || '/tmp/claude-0/wild';
+  const corpus = process.env.SCRIM_WILD || '/tmp/claude-0/wild';
   if (!existsSync(corpus)) {
     return { blocked: `no corpus at ${corpus}. Clone a dozen large public repositories there `
-      + 'and re-run, or set CHHANNI_WILD. This measures false positives on code nobody '
+      + 'and re-run, or set SCRIM_WILD. This measures false positives on code nobody '
       + 'wrote for this benchmark, which the internal corpus cannot.' };
   }
   const r = runs(process.execPath, ['bench/wild.js', corpus, '--no-color'], { timeout: 1800000 });

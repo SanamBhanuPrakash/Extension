@@ -540,7 +540,7 @@ reason was re-checked rather than repeated.
 Two things follow, and they point in different directions.
 
 The Prompt API — the multimodal one, the only one that could look at a
-screenshot — **is not reachable from where Chhanni does its work.** Using it
+screenshot — **is not reachable from where Scrim does its work.** Using it
 means an offscreen document created from a service worker, the `offscreen`
 permission, and image bytes crossing `chrome.runtime` messaging. This project
 has no background context at all today, and `ci.yml` fails the build on any
@@ -596,7 +596,7 @@ arguments**. `createCustomer({name, email, phone})`, `sendEmail({to, body})`,
 that may carry exactly the data this engine already recognises, to a
 destination the person never looked at.
 
-That is the same job Chhanni does, on a new surface, with no new permission and
+That is the same job Scrim does, on a new surface, with no new permission and
 no network call. It is a better fit for this architecture than competing on
 detector count, because deterministic inspection is precisely what a
 probabilistic agent cannot do for itself.
@@ -608,7 +608,7 @@ Chrome 149 to 156, with stable support expected later; the API was also renamed
 mid-flight, `navigator.modelContext` having been deprecated in Chromium 150 in
 favour of `document.modelContext`.
 
-**Decision.** Build nothing yet, and do not describe Chhanni as agent-aware.
+**Decision.** Build nothing yet, and do not describe Scrim as agent-aware.
 There is no API to attach to in any shipping browser, the surface is still
 moving, and a security claim about a capability that does not exist is worse
 than having no capability.
@@ -691,10 +691,10 @@ cannot hold the page open. `storage.onChanged` fires for the managed area, so
 even the first load after a policy is deployed picks it up when it lands.
 
 **What this gives up, stated plainly.** On a managed profile's first load after
-a policy appears, Chhanni runs on the person's own settings until the managed
+a policy appears, Scrim runs on the person's own settings until the managed
 read lands. Managed policy in practice tightens — a stricter mode, extra
 required detectors, an allowlist the person cannot edit — so the window is one
-where Chhanni may be *less strict than the administrator intends*, not one where
+where Scrim may be *less strict than the administrator intends*, not one where
 it is off. The alternative was a product that holds every paste for a minute on
 a long conversation, for every user, to close a window that affects one page
 load per managed profile.
@@ -834,7 +834,7 @@ uncaught and they share a cause.
 That map is buildable and is the right next step for this layer. It is not
 worth building halfway, and the second case is the weaker motive anyway: it is
 a deliberate evasion rather than a format somebody's tooling produces, and the
-person Chhanni protects is not the person it would be fighting.
+person Scrim protects is not the person it would be fighting.
 
 **Also not done, and stated so nobody infers it:** a secret inside a gzip or
 zlib stream inline in a prompt is not decompressed (files are different — a
@@ -846,7 +846,7 @@ all.
 ### 37. A self-test, because "installed" is not "working"
 
 **Context.** Every other section of LIMITATIONS is about the gap between what
-Chhanni claims and what it does. This is about the one claim nobody could
+Scrim claims and what it does. This is about the one claim nobody could
 check. The popup says which sites are on the match list — a fact about
 configuration — and nothing answered the question a person actually has:
 *does this work on this page, right now, in this browser, with my settings?*
@@ -937,7 +937,7 @@ question, not a legal one.
 **Decision: keep Inter, and do not adopt Material 3.** The reason is not taste,
 and it is not inertia.
 
-Chhanni draws a panel on top of somebody else's product, and four of the
+Scrim draws a panel on top of somebody else's product, and four of the
 twenty-three products it draws on are Google's — Gemini, AI Studio,
 NotebookLM, and Google's Copilot surfaces sit on that list. A warning rendered
 in Google's brand typeface, in Google's design language, on top of Gemini,
@@ -972,11 +972,11 @@ put confidential user information in it.
 The options page wrote the whole policy there, and the policy contains
 `allow` — the allowlist. That field is made entirely of strings somebody
 typed *because they are sensitive*. "Never treat this as a finding" is how you
-tell Chhanni about a customer's email address, an internal codename, a shared
+tell Scrim about a customer's email address, an internal codename, a shared
 test credential, a project whose name is not public.
 
 **Why this is the worst kind of bug this project can have.** The claim was not
-false about Chhanni's own behaviour. There is no `fetch` in the codebase, no
+false about Scrim's own behaviour. There is no `fetch` in the codebase, no
 network permission in the manifest, and CI fails the build if a shipped module
 references a network API. The claim was false about the *outcome*, and the
 outcome is the only thing anybody cares about. "Our code makes no request" is
@@ -1027,7 +1027,7 @@ stopped the send. Only then is the send replayed. If the read-back disagrees,
 nothing is sent and the panel says which of the two things went wrong.
 
 A browser case covers it with a fixture whose editor is instrumented to refuse
-Chhanni's write, because that is what a provider rewriting its composer looks
+Scrim's write, because that is what a provider rewriting its composer looks
 like from inside a content script.
 
 ---
@@ -1185,7 +1185,7 @@ pseudonymised API key does not exist.
 pseudonymiser, the tiers and the panel all already existed; what changed is
 which of two existing buttons is in front. The retention argument for this
 product is that somebody keeps it installed because the task still worked
-after Chhanni touched it, and a button they never saw cannot do that.
+after Scrim touched it, and a button they never saw cannot do that.
 
 **Found while testing it:** `example.com` is deliberately excluded from the
 email detector as a documentation domain, so the first version of "a lone

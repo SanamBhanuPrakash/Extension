@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Chhanni — settings</title>
+<title>Scrim — settings</title>
 <link rel="stylesheet" href="fonts/inter.css">
 <link rel="stylesheet" href="ui.css">
 <style>
@@ -90,7 +90,7 @@
 <div class="wrap">
   <header>
     <img src="icons/icon-48.png" alt="">
-    <h1>Chhanni <em>छन्नी — a sieve</em></h1>
+    <h1>Scrim <em>a mesh between you and the model</em></h1>
   </header>
   <p class="lede">Checks what you paste into an AI chat, on this device, in the moment before it goes to the model.</p>
 
@@ -101,7 +101,7 @@
 
   <section class="glass">
     <h2>When something is found <span id="saved">saved</span></h2>
-    <p class="hint">Chhanni always shows what it found. This controls when it stops you.</p>
+    <p class="hint">Scrim always shows what it found. This controls when it stops you.</p>
     <label class="choice"><input type="radio" name="mode" value="strict">
       <span><b>Everything found</b><small>Including emails and phone numbers &mdash; and it stops when a file could not be inspected at all, rather than only mentioning it. Noisier, and safest.</small></span></label>
     <label class="choice"><input type="radio" name="mode" value="warn">
@@ -147,12 +147,12 @@
   </section>
 
   <footer>
-    <strong>Chhanni makes no network request.</strong> The manifest asks for two permissions:
+    <strong>Scrim makes no network request.</strong> The manifest asks for two permissions:
     <code>storage</code>, for these settings, and <code>scripting</code>, used only when you press
     &ldquo;Watch this site too&rdquo;. Neither grants network access. Your detection history stays in
     <code>storage.local</code> on this profile, holds only masked previews, and is cleared from the toolbar popup.
     When you continue, the AI service you are using receives your message under its own privacy policy &mdash;
-    that is what Chhanni is here to show you first.
+    that is what Scrim is here to show you first.
   </footer>
 </div>
 <script type="module" src="options.js"></script>

@@ -353,7 +353,7 @@ export function describeTable(table) {
   // Detected and redactable are different numbers, and when they differ the
   // person has to be told before they press a button labelled "redact".
   if (table.fullyRedactable !== false) return head;
-  return `${head} Chhanni can replace ${table.redactableValues.toLocaleString()} `
+  return `${head} Scrim can replace ${table.redactableValues.toLocaleString()} `
     + `of the ${table.personalValues.toLocaleString()} values it can reach; this table is `
     + 'larger than it reads in one pass, so the rest would go as they are.';
 }

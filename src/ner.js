@@ -95,7 +95,7 @@ const PLACE_AFTER = /^[\s,]*(?:region|regions|office|offices|branch|branches|tea
 /**
  * Nouns that belong to document titles and headings rather than to people.
  *
- * This matters far more now that Chhanni reads .docx and .pptx than it did
+ * This matters far more now that Scrim reads .docx and .pptx than it did
  * when it only ever saw pasted prose: the first thing a document extractor
  * hands over is the title, and "Master Services Agreement" has precisely the
  * shape of a three-part name — three capitalised words, none of them a common
