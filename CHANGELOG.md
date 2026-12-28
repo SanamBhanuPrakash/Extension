@@ -93,7 +93,43 @@ is a second thing to forget — which for a privacy policy is not a
 documentation problem but a statement that is no longer true. `check-docs.js`
 fails if the two drift.
 
-- 159 tests, 47 browser cases, 20 gate criteria, and 50 decision records.
+### Dock it, or shrink it to a mark
+
+Four corners was not enough. The panel can now take an edge — a full-height
+rail on the left or right, a full-width bar across the top — or collapse to a
+44px mark that sits in a corner until you click it.
+
+Docking has no control, because it does not need one: throw the cursor at an
+edge and the panel takes it, which is the gesture every desktop has had since
+2009. The keyboard reaches every placement the pointer can — arrows move
+between corners while floating, and while docked they move the rail between
+edges, with Down undocking it back to a corner.
+
+Minimise is a separate intention from close, and the panel used to offer only
+the second. Somebody who wants to read the message underneath had to spell it
+as "throw this finding away", which is how a security tool teaches people to
+dismiss it. The mark keeps everything: nothing is torn down and rebuilt, so
+the findings, the scroll position and the focus all survive, and coming back
+costs no rescan. A dot on the mark says something is waiting without putting
+a count on a 44px circle, which would be a notification badge, and this is
+not a notification.
+
+Three defects found on the way, two of them by tests:
+
+- A right-docked rail in a 233px window came out 260px wide and sat at
+  `left: -27`. The ceiling was `max(DOCK_MIN, half the window)`, which forces
+  the minimum even when the window is narrower than it. Found by the property
+  test, which now runs 6,000 cases across every mode rather than 4,000 across
+  one; below the comfortable minimum a dock simply takes the whole width.
+- The minimise button was built in `showPanel` while `minimise()` lived in
+  `makePlaceable` — two scopes, so every click threw and nothing happened.
+- Dock detection measured the panel's own edge. A panel grabbed by the middle
+  of its header has its left edge about 190px to the left of the cursor, so
+  throwing the cursor at the left of the screen left the panel's edge at -190
+  and no edge test could see it. It is measured from the pointer now, which
+  is also simply what the hand is aiming with.
+
+- 163 tests, 49 browser cases, 20 gate criteria, and 50 decision records.
 
 ### The one step left could not have worked
 

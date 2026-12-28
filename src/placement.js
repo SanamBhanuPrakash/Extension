@@ -78,67 +78,127 @@ export function clampSize(size, view) {
   };
 }
 
+/** How close to an edge a drag has to end to dock rather than float. */
+export const DOCK_ZONE = 56;
+
+/** The thickness of a docked rail, as a share of the window. */
+const DOCK_MIN = 260;
+const DOCK_MAX_SHARE = 0.5;
+
+/** Collapsed, the panel is a mark this many pixels across. */
+export const MIN_SIZE = 44;
+
 /**
- * Turn a stored placement into the position to paint.
+ * Turn a stored placement into the exact CSS to paint.
  *
- * This is the function that has to survive a hostile world: a position saved
- * on a second monitor that has been unplugged, a window resized to a quarter
- * of its width, a stored record from an older version with fields missing,
- * or nothing stored at all. It answers with a rectangle that is on screen in
- * every one of those cases, because the alternative is a panel somebody
- * cannot reach to dismiss.
+ * This returns the style rather than a position, and that is the point. A
+ * panel sized by its content has no height yet, so computing `top` from one
+ * means guessing it — and the guess was the minimum, which put a
+ * bottom-anchored panel 180px below the window. Anchoring by the edge it is
+ * attached to lets the browser do the sizing, which cannot overflow.
  *
- * @param {object|null} stored  {corner, insetX, insetY, w, h}
+ * It also has to survive a hostile world: a position saved on a monitor that
+ * has been unplugged, a window a quarter of its old width, a record written
+ * by an older version, or nothing at all. It answers with something on
+ * screen in every case, because the alternative is a panel nobody can reach
+ * to dismiss.
+ *
+ * @param {object|null} stored {mode, corner, edge, w, h}
  * @param {{width:number, height:number}} view
- * @returns {{left:number, top:number, w:number, h:number|null, corner:string}}
  */
 export function place(stored, view) {
+  const mode = ['float', 'dock', 'min'].includes(stored?.mode) ? stored.mode : 'float';
   const corner = CORNERS.includes(stored?.corner) ? stored.corner : 'br';
+  const edge = ['left', 'right', 'top'].includes(stored?.edge) ? stored.edge : 'right';
+  const AUTO = 'auto';
+
+  if (mode === 'min') {
+    // Collapsed to a mark, still in a corner, still inside the window.
+    const inset = Math.min(MARGIN, Math.max(0, Math.floor(Math.min(view.width, view.height) / 2) - MIN_SIZE));
+    return {
+      mode, corner, edge, w: MIN_SIZE, h: MIN_SIZE,
+      style: {
+        left: corner.endsWith('l') ? `${inset}px` : AUTO,
+        right: corner.endsWith('l') ? AUTO : `${inset}px`,
+        top: corner.startsWith('t') ? `${inset}px` : AUTO,
+        bottom: corner.startsWith('t') ? AUTO : `${inset}px`,
+        width: `${MIN_SIZE}px`, height: `${MIN_SIZE}px`,
+      },
+    };
+  }
+
+  if (mode === 'dock') {
+    // A rail, flush to its edge, spanning the window. Its thickness is the
+    // only thing stored, and it can never take more than half the screen —
+    // a sidebar that covers the conversation is not a sidebar.
+    /*
+     * The ceiling is half the window, but never more than the window.
+     *
+     * `Math.max(DOCK_MIN, half)` alone forced a 260px rail into a 233px
+     * window and parked it at left: -27 — found by the property test, in a
+     * viewport narrow enough that nobody would have tried it by hand but
+     * ordinary for a split-screen pane or a narrow devtools layout. Below
+     * the comfortable minimum a dock simply takes the whole width, which is
+     * the honest answer at that size.
+     */
+    const railCap = (span, floorSize) =>
+      Math.min(span, Math.max(floorSize, Math.floor(span * DOCK_MAX_SHARE)));
+
+    if (edge === 'top') {
+      const cap = railCap(view.height, MIN_H);
+      const h = clamp(num(stored?.h) ?? 320, Math.min(MIN_H, cap), cap);
+      return { mode, corner, edge, w: view.width, h,
+        style: { left: '0px', right: '0px', top: '0px', bottom: AUTO,
+          width: AUTO, height: `${h}px` } };
+    }
+    const cap = railCap(view.width, DOCK_MIN);
+    const w = clamp(num(stored?.w) ?? 380, Math.min(DOCK_MIN, cap), cap);
+    return { mode, corner, edge, w, h: null,
+      style: { left: edge === 'left' ? '0px' : AUTO, right: edge === 'left' ? AUTO : '0px',
+        top: '0px', bottom: '0px', width: `${w}px`, height: AUTO } };
+  }
+
   const { w, h } = clampSize(stored, view);
-
-  // An inset is measured from the anchored corner, so the panel keeps its
-  // relationship to that corner when the window changes size rather than
-  // drifting into the middle.
   const insetX = clamp(num(stored?.insetX) ?? MARGIN, 0, Math.max(0, view.width - w));
-  const insetY = clamp(num(stored?.insetY) ?? MARGIN, 0, Math.max(0, view.height - (h ?? MIN_H)));
-
-  const left = corner.endsWith('l') ? insetX : view.width - w - insetX;
-  const top = corner.startsWith('t') ? insetY : view.height - (h ?? MIN_H) - insetY;
-
-  // The last clamp is the one that matters: whatever the stored record said,
-  // the panel ends up inside the window.
-  //
-  // `insetX`/`insetY` are what the DOM actually uses, and they are the reason
-  // this returns both forms. Anchoring a content-sized panel by `top` means
-  // guessing its height — and the guess was MIN_H, so a bottom-anchored panel
-  // whose content came to 380px was positioned as if it were 200 and hung
-  // 180px off the bottom of the window. Anchoring it by `bottom` instead lets
-  // the browser size it and grow it upwards, which is the one thing CSS is
-  // better at than arithmetic. `left`/`top` stay for the cases that do know
-  // their size, and for tests.
+  const insetY = clamp(num(stored?.insetY) ?? MARGIN, 0,
+    Math.max(0, view.height - (h ?? MIN_H)));
   return {
-    corner,
-    w,
-    h,
-    insetX,
-    insetY,
-    left: clamp(left, 0, Math.max(0, view.width - w)),
-    top: clamp(top, 0, Math.max(0, view.height - (h ?? MIN_H))),
+    mode, corner, edge, w, h, insetX, insetY,
+    style: {
+      left: corner.endsWith('l') ? `${insetX}px` : AUTO,
+      right: corner.endsWith('l') ? AUTO : `${insetX}px`,
+      top: corner.startsWith('t') ? `${insetY}px` : AUTO,
+      bottom: corner.startsWith('t') ? AUTO : `${insetY}px`,
+      width: `${w}px`, height: h === null ? AUTO : `${h}px`,
+    },
   };
 }
 
 /**
- * What to store after a drag: the nearest corner, at the standard inset.
+ * What a drag landed on: a dock, or a corner.
  *
- * The panel always snaps. Free placement sounds more capable and is worse —
- * it lets somebody park it half off the screen, it makes the position
- * meaningless when the window resizes, and it turns a tidy surface into one
- * that drifts. Four corners is every position that matters next to a
- * composer, and snapping makes the result predictable enough that nobody has
- * to aim.
+ * Dragging a window against an edge and having it take that edge is a
+ * gesture people already know from every desktop since 2009, so docking does
+ * not need a control to be discoverable — it needs the edge to be sticky.
+ * Everything else snaps to the nearest corner, because free placement lets
+ * somebody park the panel half off the screen and makes the position
+ * meaningless the next time the window changes size.
  */
-export function fromDrag(rect, view) {
-  return { corner: cornerOf(rect, view), insetX: MARGIN, insetY: MARGIN };
+export function fromDrag(rect, view, prev = {}, pointer = null) {
+  // Measured from the pointer, not from the panel's edge.
+  //
+  // A panel grabbed by the middle of its header has its left edge about
+  // 190px to the left of the cursor, so throwing the cursor at the left edge
+  // left the panel's own edge at -190 and no edge test could see it. It is
+  // also simply what the hand is doing: snapping is aimed with the cursor,
+  // the way it is in every window manager.
+  const x = pointer ? pointer.x : rect.left + rect.width / 2;
+  const y = pointer ? pointer.y : rect.top + rect.height / 2;
+  if (x <= DOCK_ZONE) return { ...prev, mode: 'dock', edge: 'left' };
+  if (x >= view.width - DOCK_ZONE) return { ...prev, mode: 'dock', edge: 'right' };
+  if (y <= DOCK_ZONE) return { ...prev, mode: 'dock', edge: 'top' };
+  return { ...prev, mode: 'float', corner: cornerOf(rect, view),
+    insetX: MARGIN, insetY: MARGIN };
 }
 
 /**

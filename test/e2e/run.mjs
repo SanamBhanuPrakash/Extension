@@ -1189,7 +1189,9 @@ await test('the panel can be moved out of the way, and stays there', 'app-textar
   const box = await head.boundingBox();
   await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await p.mouse.down();
-  await p.mouse.move(120, 90, { steps: 12 });
+  // Clear of every edge: a drag that ends inside the dock zone takes that
+  // edge instead, which is a different behaviour with its own case below.
+  await p.mouse.move(330, 260, { steps: 12 });
   await p.mouse.up();
   await p.waitForTimeout(500);                 // the settle animation
 
@@ -1198,6 +1200,8 @@ await test('the panel can be moved out of the way, and stays there', 'app-textar
     return { corner: el.dataset.corner, ...el.getBoundingClientRect().toJSON() };
   });
   t.equal(moved.corner, 'tl', `dragging to the top-left landed in ${moved.corner}`);
+  t.equal(await p.evaluate(() => document.querySelector('.scrim-panel').dataset.mode), 'float',
+    'a drag clear of every edge should float, not dock');
   t.ok(moved.top < start.top, 'the panel did not actually move up');
   t.ok(moved.left < start.left, 'the panel did not actually move left');
 
@@ -1216,6 +1220,80 @@ await test('the panel can be moved out of the way, and stays there', 'app-textar
   const remembered = await p.evaluate(() =>
     document.querySelector('.scrim-panel').dataset.corner);
   t.equal(remembered, 'tl', 'the panel forgot where it was put');
+});
+
+await test('dragging against an edge docks to it', 'app-textarea.html', async (p, t) => {
+  // The gesture every desktop has had since 2009. Docking needs a sticky
+  // edge rather than a control to be discoverable, so this is the test that
+  // the edge is sticky.
+  await paste(p, `the key is ${KEY}`);
+  t.ok(await panelUp(p), 'no panel');
+
+  const head = await p.$('.scrim-panel .scrim-head');
+  const box = await head.boundingBox();
+  await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await p.mouse.down();
+  await p.mouse.move(6, 300, { steps: 14 });        // hard against the left edge
+  await p.mouse.up();
+  await p.waitForTimeout(500);
+
+  const docked = await p.evaluate(() => {
+    const el = document.querySelector('.scrim-panel');
+    const b = el.getBoundingClientRect();
+    return { mode: el.dataset.mode, edge: el.dataset.edge,
+      left: b.left, top: b.top, height: b.height, vh: innerHeight };
+  });
+  t.equal(docked.mode, 'dock', `the panel did not dock: ${JSON.stringify(docked)}`);
+  t.equal(docked.edge, 'left', `docked to the wrong edge: ${docked.edge}`);
+  t.ok(docked.left <= 1, `the rail is not flush to the edge: left ${docked.left}`);
+  t.ok(docked.height >= docked.vh - 2, 'a rail should span the window');
+
+  // And it is remembered as a dock, not quietly turned back into a corner.
+  await p.keyboard.press('Escape');
+  await p.waitForTimeout(200);
+  await paste(p, `another key ${KEY}`);
+  t.ok(await panelUp(p), 'no second panel');
+  t.equal(await p.evaluate(() => document.querySelector('.scrim-panel').dataset.edge), 'left',
+    'the dock was forgotten');
+});
+
+await test('minimising keeps the findings and the mark brings them back', 'app-textarea.html', async (p, t) => {
+  // Minimise and close are different intentions, and the panel used to offer
+  // only one — so somebody who wanted to read the message underneath had to
+  // spell it as "throw this finding away", which is how a security tool
+  // teaches people to dismiss it.
+  await paste(p, `the key is ${KEY}`);
+  t.ok(await panelUp(p), 'no panel');
+  const before = await p.evaluate(() =>
+    document.querySelectorAll('.scrim-found > li').length);
+  t.ok(before > 0, 'no findings to keep');
+
+  await p.click('.scrim-panel .scrim-min');
+  await p.waitForTimeout(450);
+  const small = await p.evaluate(() => {
+    const el = document.querySelector('.scrim-panel');
+    const b = el.getBoundingClientRect();
+    return { mode: el.dataset.mode, w: Math.round(b.width), h: Math.round(b.height),
+      markVisible: getComputedStyle(el.querySelector('.scrim-mark')).display !== 'none',
+      stillInDom: el.querySelectorAll('.scrim-found > li').length };
+  });
+  t.equal(small.mode, 'min', 'the panel did not minimise');
+  t.ok(small.w <= 48 && small.h <= 48, `the mark is ${small.w}x${small.h}, not a mark`);
+  t.ok(small.markVisible, 'the mark is not visible when minimised');
+  // Nothing was rebuilt: the findings are still there, so coming back is
+  // instant and nothing is rescanned.
+  t.equal(small.stillInDom, before, 'minimising threw the findings away');
+
+  await p.click('.scrim-panel .scrim-mark');
+  await p.waitForTimeout(450);
+  const back = await p.evaluate(() => {
+    const el = document.querySelector('.scrim-panel');
+    return { mode: el.dataset.mode, items: el.querySelectorAll('.scrim-found > li').length,
+      hasPrimary: !!el.querySelector('.scrim-primary') };
+  });
+  t.equal(back.mode, 'float', 'the mark did not restore the panel');
+  t.equal(back.items, before, 'the findings did not come back');
+  t.ok(back.hasPrimary, 'the actions did not come back');
 });
 
 await test('the panel can be moved with the keyboard alone', 'app-textarea.html', async (p, t) => {

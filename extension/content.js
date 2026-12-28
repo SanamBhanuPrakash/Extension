@@ -938,20 +938,29 @@
      * new box, apply the difference as a transform, then animate that
      * transform away. One reflow, and the panel appears to slide.
      */
+    /**
+     * Apply the layout the geometry decided, and slide into it.
+     *
+     * `place()` returns the exact CSS rather than a position, so there is no
+     * arithmetic here to get wrong — the one time there was, a panel sized by
+     * its content was placed as though it were the minimum height and hung
+     * 180px below the window.
+     *
+     * The slide is FLIP, because `left` and `right` cannot transition into
+     * each other when one of them becomes `auto`, which is exactly what
+     * happens moving between corners or into a dock: read the old box, set
+     * the new style, read the new box, apply the difference as a transform,
+     * then animate the transform away.
+     */
     const apply = (next, animate) => {
       const before = animate ? p.getBoundingClientRect() : null;
       current = next;
+      p.dataset.mode = next.mode;
       p.dataset.corner = next.corner;
-      const anchorTop = next.corner.startsWith('t');
-      const anchorLeft = next.corner.endsWith('l');
+      p.dataset.edge = next.mode === 'dock' ? next.edge : '';
       p.classList.remove('scrim-settling');
       p.style.transition = 'none';
-      p.style.left = anchorLeft ? `${next.insetX}px` : 'auto';
-      p.style.right = anchorLeft ? 'auto' : `${next.insetX}px`;
-      p.style.top = anchorTop ? `${next.insetY}px` : 'auto';
-      p.style.bottom = anchorTop ? 'auto' : `${next.insetY}px`;
-      p.style.width = `${next.w}px`;
-      p.style.height = next.h === null ? '' : `${next.h}px`;
+      for (const [k, v] of Object.entries(next.style)) p.style[k] = v;
       p.style.transform = '';
 
       if (!before) { p.style.transition = ''; return; }
@@ -966,6 +975,14 @@
       p.style.transform = '';
       setTimeout(() => p?.classList.remove('scrim-settling'), 260);
     };
+
+    const store = (patch) => {
+      const next = { mode: current.mode, corner: current.corner, edge: current.edge,
+        insetX: 20, insetY: 20, w: current.w, h: current.h, ...patch };
+      savePlacement(next);
+      apply(place(next, viewport()), true);
+    };
+
     apply(current, false);
 
     // ── move ────────────────────────────────────────────────────────
@@ -975,6 +992,53 @@
       'Move this panel. Arrow keys move it between corners.');
     grab.title = 'Drag to move \u00b7 arrow keys to move between corners';
     head.insertBefore(grab, head.firstChild);
+
+    /*
+     * The mark. One element, always present, shown only when minimised —
+     * rather than tearing the panel down and rebuilding it, which would lose
+     * scroll position, focus and the findings themselves.
+     */
+    const mark = el('button', 'scrim-mark');
+    mark.type = 'button';
+    mark.setAttribute('aria-label', 'Open Scrim \u2014 findings are waiting');
+    mark.title = 'Open Scrim';
+    p.appendChild(mark);
+
+    /*
+     * Minimise, not close. They are different intentions and the panel
+     * offered only one: dismissing throws the finding away, while somebody
+     * who wants to read the message underneath wants it back in a second.
+     * With only a close button the second intention had to be spelled as the
+     * first, which is how a security tool teaches people to dismiss it.
+     *
+     * It is built here rather than with the rest of the header, because the
+     * first version put the button in `showPanel` and `minimise()` in this
+     * function — two scopes, so every click threw and the panel never
+     * minimised.
+     */
+    const minBtn = el('button', 'scrim-min');
+    minBtn.type = 'button';
+    minBtn.setAttribute('aria-label', 'Minimise to a mark');
+    minBtn.title = 'Minimise \u2014 click the mark to bring it back';
+    minBtn.onclick = (e) => { e.stopPropagation(); minimise(); };
+    head.insertBefore(minBtn, head.querySelector('.scrim-x'));
+
+    let restoreTo = null;
+    function minimise() {
+      restoreTo = { mode: current.mode, edge: current.edge, w: current.w, h: current.h };
+      store({ mode: 'min' });
+      // Focus moves to the mark, or the keyboard is stranded on a control
+      // that is no longer on screen.
+      requestAnimationFrame(() => mark.focus());
+    }
+    function restore() {
+      const back = restoreTo || { mode: 'float' };
+      restoreTo = null;
+      store(back);
+      requestAnimationFrame(() => p.querySelector('.scrim-primary')?.focus());
+    }
+    mark.onclick = (e) => { e.stopPropagation(); restore(); };
+    if (current.mode === 'min') requestAnimationFrame(() => mark.focus());
 
     let drag = null;
     const onDown = (e) => {
@@ -1005,9 +1069,11 @@
       if (!drag.moved) { drag = null; return; }
       const box = p.getBoundingClientRect();
       const v = viewport();
-      const landed = { ...fromDrag(box, v), w: current.w, h: current.h };
-      savePlacement(landed);
-      apply(place(landed, v), true);
+      // Against an edge it docks; anywhere else it snaps to the nearest
+      // corner. The gesture is the one every desktop has had since 2009, so
+      // the edge being sticky is the whole of the discoverability.
+      store(fromDrag(box, v, { w: current.w, h: current.h, corner: current.corner },
+        { x: e.clientX, y: e.clientY }));
       drag = null;
     };
     grab.addEventListener('pointerdown', onDown);
@@ -1016,14 +1082,26 @@
     document.addEventListener('pointerup', onUp, true);
     document.addEventListener('pointercancel', onUp, true);
 
+    /*
+     * The keyboard reaches every placement the pointer can.
+     *
+     * Floating, the arrows move between corners. Docked, left and right move
+     * the rail to that edge and up docks it to the top; down undocks it back
+     * to a floating corner, which is the one move a pointer makes by
+     * dragging away from the edge and a keyboard otherwise could not make at
+     * all.
+     */
     grab.addEventListener('keydown', (e) => {
       if (!e.key.startsWith('Arrow')) return;
       e.preventDefault();
       e.stopPropagation();                      // Esc-to-close still belongs to the panel
-      const next = { corner: stepCorner(current.corner, e.key), insetX: 20, insetY: 20,
-        w: current.w, h: current.h };
-      savePlacement(next);
-      apply(place(next, viewport()), true);
+      if (current.mode === 'dock') {
+        if (e.key === 'ArrowDown') store({ mode: 'float', corner: 'br' });
+        else if (e.key === 'ArrowUp') store({ mode: 'dock', edge: 'top' });
+        else store({ mode: 'dock', edge: e.key === 'ArrowLeft' ? 'left' : 'right' });
+        return;
+      }
+      store({ mode: 'float', corner: stepCorner(current.corner, e.key) });
     });
 
     // ── resize ──────────────────────────────────────────────────────
@@ -1045,15 +1123,24 @@
     grip.addEventListener('pointermove', (e) => {
       if (!sizing || e.pointerId !== sizing.id) return;
       const v = viewport();
-      const size = resizeTo({ w: sizing.w, h: sizing.h },
-        { x: e.clientX - sizing.x, y: e.clientY - sizing.y }, current.corner, v);
-      apply(place({ corner: current.corner, insetX: 20, insetY: 20, ...size }, v), false);
+      const d = { x: e.clientX - sizing.x, y: e.clientY - sizing.y };
+      if (current.mode === 'dock') {
+        // A rail has one dimension worth changing, and which one depends on
+        // the edge it is attached to.
+        const next = current.edge === 'top'
+          ? { h: sizing.h + d.y }
+          : { w: sizing.w + (current.edge === 'left' ? d.x : -d.x) };
+        apply(place({ ...current, ...next }, v), false);
+        return;
+      }
+      const size = resizeTo({ w: sizing.w, h: sizing.h }, d, current.corner, v);
+      apply(place({ ...current, ...size }, v), false);
     });
     const endSize = (e) => {
       if (!sizing || e.pointerId !== sizing.id) return;
       sizing = null;
-      savePlacement({ corner: current.corner, insetX: 20, insetY: 20,
-        w: current.w, h: current.h });
+      savePlacement({ mode: current.mode, corner: current.corner, edge: current.edge,
+        insetX: 20, insetY: 20, w: current.w, h: current.h });
     };
     grip.addEventListener('pointerup', endSize);
     grip.addEventListener('pointercancel', endSize);

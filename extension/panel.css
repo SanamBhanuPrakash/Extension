@@ -332,6 +332,71 @@
 .scrim-panel[data-corner='tr'] .scrim-grip::after { border-top: 0; border-bottom: 1.5px solid var(--c-faint); border-radius: 0 0 0 2px; }
 .scrim-panel[data-corner='tl'] .scrim-grip::after { border-top: 0; border-left: 0; border-bottom: 1.5px solid var(--c-faint); border-right: 1.5px solid var(--c-faint); border-radius: 0 0 2px 0; }
 
+/* ── docked, and minimised ────────────────────────────────────────────── */
+/*
+ * A rail is flush to its edge, so it keeps corners only on the side facing
+ * the page. A card with four rounded corners jammed against an edge looks
+ * like it failed to reach it.
+ */
+.scrim-panel[data-mode='dock'] { max-height: none; }
+.scrim-panel[data-edge='right'] { border-radius: 14px 0 0 14px; border-right: 0; }
+.scrim-panel[data-edge='left']  { border-radius: 0 14px 14px 0; border-left: 0; }
+.scrim-panel[data-edge='top']   { border-radius: 0 0 14px 14px; border-top: 0; }
+/* The findings take the slack in a rail, so the buttons stay at the bottom. */
+.scrim-panel[data-mode='dock'] .scrim-found { flex: 1 1 auto; }
+
+/*
+ * Minimised: everything hides and the mark takes the whole 44px.
+ *
+ * The panel is not torn down and rebuilt — that would lose the findings, the
+ * scroll position and the focus. One element is revealed and the rest is
+ * hidden, so coming back is instant and nothing is recomputed.
+ */
+.scrim-mark { display: none; }
+.scrim-panel[data-mode='min'] > *:not(.scrim-mark) { display: none; }
+.scrim-panel[data-mode='min'] {
+  border-radius: 50%; overflow: visible; padding: 0;
+  cursor: pointer;
+}
+.scrim-panel[data-mode='min'] .scrim-mark {
+  all: unset; display: grid; place-items: center; cursor: pointer;
+  width: 100%; height: 100%; border-radius: 50%;
+  /* The mark is the mesh: two crossed hairlines inside a ring. It is drawn
+     rather than loaded, so it is sharp at any scale and costs no request. */
+  background-image:
+    repeating-linear-gradient(0deg,  currentColor 0 1px, transparent 1px 5px),
+    repeating-linear-gradient(90deg, currentColor 0 1px, transparent 1px 5px);
+  background-size: 18px 18px; background-position: center; background-repeat: no-repeat;
+  color: var(--c-text); opacity: .62;
+  transition: opacity .15s ease, transform .15s cubic-bezier(.32,.72,0,1);
+}
+.scrim-panel[data-mode='min'] .scrim-mark:hover { opacity: 1; transform: scale(1.06); }
+.scrim-panel[data-mode='min'] .scrim-mark:focus-visible {
+  outline: 2px solid var(--c-accent); outline-offset: 3px; opacity: 1;
+}
+/* Something is waiting behind the mark, and the mark says so without a
+   number: a count on a 44px circle is a notification badge, and this is not
+   a notification. */
+.scrim-panel[data-mode='min']::after {
+  content: ''; position: absolute; top: 2px; right: 2px;
+  width: 9px; height: 9px; border-radius: 50%;
+  background: var(--c-critical); border: 2px solid var(--c-surface);
+}
+.scrim-panel[data-mode='min'] .scrim-grip { display: none; }
+
+/* Minimise, beside the close control. */
+.scrim-min {
+  all: unset; cursor: pointer; flex: none; margin: -2px 0 0 0;
+  width: 22px; height: 22px; border-radius: 6px;
+  display: grid; place-items: center; color: var(--c-faint);
+  transition: color .15s ease, background .15s ease;
+}
+.scrim-min::before {
+  content: ''; width: 9px; height: 1.5px; background: currentColor; border-radius: 1px;
+}
+.scrim-min:hover { color: var(--c-text); background: var(--c-sunken); }
+.scrim-min:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 1px; }
+
 @media (prefers-color-scheme: dark) {
   .scrim-panel {
     --c-text: #ededef;
