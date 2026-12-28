@@ -257,6 +257,85 @@
   font: 400 11px/1.45 var(--c-sans); color: var(--c-faint);
 }
 
+/* ── moving and resizing ──────────────────────────────────────────────── */
+/*
+ * The panel used to be nailed to the bottom-right corner, which on ChatGPT,
+ * Claude and Gemini is where the composer and the send button are. An
+ * interruption that covers the thing it is interrupting you about is a design
+ * failure before it is an inconvenience.
+ *
+ * The header is the handle. `touch-action: none` is what makes a drag work on
+ * a touch screen at all — without it the browser claims the gesture for
+ * scrolling and the panel never moves, on exactly the devices where nobody
+ * would think to test.
+ */
+.chhanni-head { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+.chhanni-dragging .chhanni-head { cursor: grabbing; }
+.chhanni-dragging {
+  /* Lifted while held, and never animated: a transition during a drag makes
+     the panel lag the pointer, which reads as the page being slow. */
+  transition: none !important;
+  box-shadow:
+    0 0 0 0.5px rgba(0, 0, 0, .05),
+    0 2px 6px rgba(0, 0, 0, .10),
+    0 18px 32px -8px rgba(0, 0, 0, .18),
+    0 40px 72px -16px rgba(0, 0, 0, .26);
+}
+/* The snap home. Short, and on a curve that decelerates hard, so it reads as
+   the panel settling rather than sliding. */
+.chhanni-settling {
+  transition: left .22s cubic-bezier(.32, .72, 0, 1),
+              top .22s cubic-bezier(.32, .72, 0, 1),
+              width .22s cubic-bezier(.32, .72, 0, 1),
+              height .22s cubic-bezier(.32, .72, 0, 1),
+              box-shadow .2s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chhanni-settling { transition: none; }
+}
+
+/* Six dots. Invisible until the pointer is in the header, because a control
+   nobody needs most of the time should not be furniture the rest of it. */
+.chhanni-grab {
+  all: unset; flex: none; cursor: grab; align-self: center;
+  width: 14px; height: 18px; margin: 0 1px 0 -3px; border-radius: 4px;
+  background-image: radial-gradient(currentColor 1px, transparent 1.1px);
+  background-size: 5px 5px; background-position: 1px 3px;
+  background-repeat: repeat;
+  color: var(--c-faint); opacity: 0; transition: opacity .15s ease, color .15s ease;
+}
+.chhanni-panel:hover .chhanni-grab,
+.chhanni-grab:focus-visible { opacity: 1; }
+.chhanni-grab:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; color: var(--c-text); }
+.chhanni-dragging .chhanni-grab { opacity: 1; cursor: grabbing; }
+
+/*
+ * The resize grip sits at the corner pointing into the screen, because that
+ * is the one that is never under the pointer when the panel is tucked into a
+ * corner — and it is the direction the panel actually grows.
+ */
+.chhanni-grip {
+  all: unset; position: absolute; width: 16px; height: 16px;
+  opacity: 0; transition: opacity .15s ease;
+  touch-action: none;
+}
+.chhanni-panel:hover .chhanni-grip,
+.chhanni-grip:focus-visible { opacity: .5; }
+.chhanni-grip:hover { opacity: .9 !important; }
+.chhanni-grip:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 0; opacity: 1; }
+.chhanni-grip::after {
+  content: ''; position: absolute; inset: 4px;
+  border-top: 1.5px solid var(--c-faint); border-left: 1.5px solid var(--c-faint);
+  border-radius: 2px 0 0 0;
+}
+.chhanni-panel[data-corner='br'] .chhanni-grip { top: 0; left: 0; cursor: nwse-resize; }
+.chhanni-panel[data-corner='bl'] .chhanni-grip { top: 0; right: 0; cursor: nesw-resize; }
+.chhanni-panel[data-corner='tr'] .chhanni-grip { bottom: 0; left: 0; cursor: nesw-resize; }
+.chhanni-panel[data-corner='tl'] .chhanni-grip { bottom: 0; right: 0; cursor: nwse-resize; }
+.chhanni-panel[data-corner='bl'] .chhanni-grip::after { border-left: 0; border-right: 1.5px solid var(--c-faint); border-radius: 0 2px 0 0; }
+.chhanni-panel[data-corner='tr'] .chhanni-grip::after { border-top: 0; border-bottom: 1.5px solid var(--c-faint); border-radius: 0 0 0 2px; }
+.chhanni-panel[data-corner='tl'] .chhanni-grip::after { border-top: 0; border-left: 0; border-bottom: 1.5px solid var(--c-faint); border-right: 1.5px solid var(--c-faint); border-radius: 0 0 2px 0; }
+
 @media (prefers-color-scheme: dark) {
   .chhanni-panel {
     --c-text: #ededef;

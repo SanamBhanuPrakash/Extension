@@ -2,6 +2,61 @@
 
 ## Unreleased
 
+### The panel sat exactly where the composer is
+
+`position: fixed; right: 20px; bottom: 20px` — which on ChatGPT, Claude and
+Gemini is the send button. An interruption that covers the thing it is
+interrupting you about is a design failure before it is an inconvenience, and
+it is the complaint that would have arrived first.
+
+The header is now a handle. Drag it anywhere and it snaps to the nearest
+corner; arrow keys move it between corners when the handle has focus; a grip
+at the inner corner resizes it. The position is remembered **per origin**,
+because ChatGPT centres its composer and Claude sits lower, so one remembered
+corner would be wrong on two sites in three. It is stored on the device and
+never synchronised: the corner that is clear on a 34-inch monitor is the one
+the composer occupies on a laptop.
+
+The geometry is in `src/placement.js` as pure functions, and the reason is
+the test. A panel positioned off the edge of the window cannot be dragged
+back, cannot be dismissed, and covers whatever it lands on — and the ways
+that happens are ordinary: a position saved on a monitor that is now
+unplugged, a window dragged to a smaller screen, a split-screen pane, a
+record written by an older version. So `place()` is held to one property
+across 4,000 random hostile inputs — corrupt corners, NaN insets, widths of
+5,000 and −10, viewports down to 180px — and the assertion is simply that the
+result is on screen. It was confirmed to fail when the final clamp is removed.
+
+Pointer events rather than mouse events, so a trackpad, a touch screen and a
+pen all work; `touch-action: none` on the header, without which the browser
+claims the gesture for scrolling and the panel never moves on exactly the
+devices nobody would think to test; `setPointerCapture`, so a fast drag that
+leaves the panel keeps tracking. The drag itself moves a transform rather
+than `left`/`top`, so dragging does not relayout somebody's chat page sixty
+times a second, and the geometry is committed only on release.
+
+### A positioning feature silently disabled the mode setting
+
+Found by the browser suite, and worth recording because nothing else would
+have caught it.
+
+The placement state was declared beside the code that uses it, two thirds of
+the way down `content.js`. `userPolicy()` runs at boot and called
+`loadPlacements()` — a hoisted function, so the call worked, but the `const`
+it reads was still in the temporal dead zone. It threw inside the try, the
+catch threw again assigning to a `let` in the same dead zone, and the
+rejection took `userPolicy()` down with it.
+
+Every boot therefore fell through to the defaults: somebody who had chosen
+`strict`, or switched Chhanni `off`, silently got `warn`. No error anywhere.
+Four cases went red — `strict` passing a lone email, `strict` accepting an
+uninspected file, `off` raising a panel, and the self-test reporting a guard
+that was not working — and the fix is that module state now lives at the top
+of the file, where it is initialised before anything that runs at boot can
+reach it.
+
+- 159 tests, 47 browser cases, 19 gate criteria, and 50 decision records.
+
 ### The one step left could not have worked
 
 For a month the answer to "what is left" was: *provider certification, about

@@ -1166,6 +1166,83 @@ await test('the panel\u2019s own typeface loads inside a real page', 'app-textar
   t.ok(/Inter/.test(family), `the headline is not set in the bundled face: ${family}`);
 });
 
+await test('the panel can be moved out of the way, and stays there', 'app-textarea.html', async (p, t) => {
+  // The panel was nailed to the bottom-right corner, which on ChatGPT, Claude
+  // and Gemini is where the composer and the send button are. An interruption
+  // that covers the thing it is interrupting you about is a design failure.
+  await paste(p, `the key is ${KEY}`);
+  t.ok(await panelUp(p), 'no panel to move');
+
+  const start = await p.evaluate(() => {
+    const el = document.querySelector('.chhanni-panel');
+    return { corner: el.dataset.corner, ...el.getBoundingClientRect().toJSON() };
+  });
+  t.equal(start.corner, 'br', 'the panel did not start in its default corner');
+  t.ok(await p.$('.chhanni-panel .chhanni-grab'), 'no handle to drag it by');
+  t.ok(await p.$('.chhanni-panel .chhanni-grip'), 'no grip to resize it by');
+
+  // Drag the header towards the top-left. Playwright's mouse emits real
+  // pointer events, which is what the panel listens for — mouse-only
+  // handlers would have passed a test like this and failed every touch
+  // screen.
+  const head = await p.$('.chhanni-panel .chhanni-head');
+  const box = await head.boundingBox();
+  await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await p.mouse.down();
+  await p.mouse.move(120, 90, { steps: 12 });
+  await p.mouse.up();
+  await p.waitForTimeout(500);                 // the settle animation
+
+  const moved = await p.evaluate(() => {
+    const el = document.querySelector('.chhanni-panel');
+    return { corner: el.dataset.corner, ...el.getBoundingClientRect().toJSON() };
+  });
+  t.equal(moved.corner, 'tl', `dragging to the top-left landed in ${moved.corner}`);
+  t.ok(moved.top < start.top, 'the panel did not actually move up');
+  t.ok(moved.left < start.left, 'the panel did not actually move left');
+
+  // Fully on screen after the snap — the one thing that must never fail,
+  // because a panel off the edge cannot be dragged back or dismissed.
+  const view = await p.evaluate(() => ({ w: innerWidth, h: innerHeight }));
+  t.ok(moved.left >= 0 && moved.top >= 0, 'the panel snapped partly off screen');
+  t.ok(moved.right <= view.w + 1 && moved.bottom <= view.h + 1,
+    'the panel snapped past the far edge');
+
+  // And it is remembered, per origin, for the next panel.
+  await p.keyboard.press('Escape');
+  await p.waitForTimeout(200);
+  await paste(p, `another key ${KEY} here`);
+  t.ok(await panelUp(p), 'no second panel');
+  const remembered = await p.evaluate(() =>
+    document.querySelector('.chhanni-panel').dataset.corner);
+  t.equal(remembered, 'tl', 'the panel forgot where it was put');
+});
+
+await test('the panel can be moved with the keyboard alone', 'app-textarea.html', async (p, t) => {
+  // A control that only answers to a pointer is a control some people do not
+  // have, and a floating panel that cannot be moved off the thing it covers
+  // is worse for them than for anybody else.
+  await paste(p, `the key is ${KEY}`);
+  t.ok(await panelUp(p), 'no panel');
+
+  await p.focus('.chhanni-panel .chhanni-grab');
+  await p.keyboard.press('ArrowLeft');
+  await p.waitForTimeout(350);
+  t.equal(await p.evaluate(() => document.querySelector('.chhanni-panel').dataset.corner),
+    'bl', 'ArrowLeft did not move the panel left');
+
+  await p.keyboard.press('ArrowUp');
+  await p.waitForTimeout(350);
+  t.equal(await p.evaluate(() => document.querySelector('.chhanni-panel').dataset.corner),
+    'tl', 'ArrowUp did not move the panel up');
+
+  // Escape must still close it: the handle takes the arrows, not everything.
+  await p.keyboard.press('Escape');
+  await p.waitForTimeout(250);
+  t.equal(await p.evaluate(() => document.querySelectorAll('.chhanni-panel').length), 0,
+    'the move handle swallowed Escape');
+});
+
 await test('an allowlist entry never reaches storage.sync', 'app-textarea.html', async (p, t, ctx) => {
   const secretish = 'acme-project-thunderbird';
   const areas = await onExtensionPage(ctx, async (value) => {
