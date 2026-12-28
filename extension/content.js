@@ -921,20 +921,50 @@
 
     let current = place((placements || {})[location.origin], viewport());
 
+    /**
+     * Anchor to the corner, and let the browser do the sizing.
+     *
+     * The first version set `left` and `top` from arithmetic. For a panel
+     * with a stored height that is fine; for one sized by its content it
+     * means guessing the height, and the guess was the minimum — so a
+     * bottom-anchored panel whose content came to 380px was placed as if it
+     * were 200 and hung 180px off the bottom of the window. Anchoring by
+     * `bottom` lets it grow upwards from a fixed edge, which cannot overflow
+     * by construction.
+     *
+     * The slide is done with FLIP rather than by animating the offsets,
+     * because `left` and `right` cannot transition into each other when one
+     * of them becomes `auto`: read the old box, set the new anchors, read the
+     * new box, apply the difference as a transform, then animate that
+     * transform away. One reflow, and the panel appears to slide.
+     */
     const apply = (next, animate) => {
+      const before = animate ? p.getBoundingClientRect() : null;
       current = next;
       p.dataset.corner = next.corner;
-      p.classList.toggle('chhanni-settling', Boolean(animate));
-      p.style.left = `${next.left}px`;
-      p.style.top = `${next.top}px`;
-      p.style.right = 'auto';
-      p.style.bottom = 'auto';
+      const anchorTop = next.corner.startsWith('t');
+      const anchorLeft = next.corner.endsWith('l');
+      p.classList.remove('chhanni-settling');
+      p.style.transition = 'none';
+      p.style.left = anchorLeft ? `${next.insetX}px` : 'auto';
+      p.style.right = anchorLeft ? 'auto' : `${next.insetX}px`;
+      p.style.top = anchorTop ? `${next.insetY}px` : 'auto';
+      p.style.bottom = anchorTop ? 'auto' : `${next.insetY}px`;
       p.style.width = `${next.w}px`;
       p.style.height = next.h === null ? '' : `${next.h}px`;
       p.style.transform = '';
-      if (animate) {
-        setTimeout(() => p?.classList.remove('chhanni-settling'), 240);
-      }
+
+      if (!before) { p.style.transition = ''; return; }
+      const after = p.getBoundingClientRect();
+      const dx = before.left - after.left;
+      const dy = before.top - after.top;
+      if (!dx && !dy) { p.style.transition = ''; return; }
+      p.style.transform = `translate(${dx}px, ${dy}px)`;
+      void p.offsetWidth;                       // commit the start of the slide
+      p.style.transition = '';
+      p.classList.add('chhanni-settling');
+      p.style.transform = '';
+      setTimeout(() => p?.classList.remove('chhanni-settling'), 260);
     };
     apply(current, false);
 

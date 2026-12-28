@@ -476,6 +476,23 @@ for (const plan of ['docs/SYSTEM-DESIGN.md', 'docs/V1-CONTRACT.md',
   } else checks.push(`ship checklist: ${named.length} command(s), all defined in package.json`);
 }
 
+// The published privacy page must be the privacy policy, not a stale copy of
+// one. It is generated, so the only way it drifts is if somebody edits
+// PRIVACY.md and does not rebuild — which is exactly the case where the
+// public page says something the product no longer does.
+{
+  const out = 'docs/privacy.html';
+  if (!existsSync(join(root, out))) {
+    problems.push(`${out} is missing — run \`node scripts/privacy-page.js\``);
+  } else {
+    const { page } = await import('./privacy-page.js');
+    const fresh = page(read('PRIVACY.md'), JSON.parse(read('package.json')).version);
+    if (fresh !== read(out)) {
+      problems.push(`${out} is out of date with PRIVACY.md — run \`node scripts/privacy-page.js\``);
+    } else checks.push('privacy page: generated from PRIVACY.md and in sync');
+  }
+}
+
 // ── every doc link resolves ──────────────────────────────────────────────
 for (const where of ['README.md', 'docs/LIMITATIONS.md', 'docs/BENCHMARK.md', 'docs/ARCHITECTURE.md',
   'docs/THREAT-MODEL.md', 'docs/ROADMAP.md', 'docs/DECISIONS.md', 'CHANGELOG.md', 'PRIVACY.md']) {

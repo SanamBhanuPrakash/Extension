@@ -125,23 +125,35 @@ for (const [name, payload] of Object.entries(PAYLOADS)) {
   await page.close();
 }
 
-// Promotional tile: 440x280, the mark and the one-line claim.
+/*
+ * Promotional tile: exactly 440x280, which is what the store means by 440x280.
+ *
+ * It was 880x560 — rendered at deviceScaleFactor 2 and never brought back
+ * down — which the upload form rejects outright. `scale: 'css'` is the fix:
+ * the page still renders at the device scale, and the file comes out at CSS
+ * pixel size.
+ *
+ * The art was also a leftover: an amber accent and two coloured radial
+ * washes, from a palette the product no longer uses. A tile is the first
+ * thing anybody sees, so it is the last place to ship the previous identity.
+ */
 const tile = await browser.newPage({ viewport: { width: 440, height: 280 }, deviceScaleFactor: 2 });
 await tile.setContent(`<!doctype html><html><head><meta charset="utf-8">
 <link rel="stylesheet" href="http://127.0.0.1:8735/fonts/inter.css"></head>
-<body style="margin:0;width:440px;height:280px;display:flex;flex-direction:column;align-items:center;
- justify-content:center;gap:13px;background:#14181f;font-family:'Inter var',ui-sans-serif,system-ui;color:#eef1f6;
- background-image:radial-gradient(42% 44% at 14% 6%,rgba(242,163,60,.20),transparent 70%),
- radial-gradient(46% 46% at 88% 16%,rgba(77,141,245,.16),transparent 72%)">
-<img src="http://127.0.0.1:8735/icons/icon-128.png" width="60" height="60" style="border-radius:15px">
-<div style="font-size:27px;font-weight:620;letter-spacing:-.025em">Chhanni</div>
-<div style="font-size:13px;color:#a2abb9;text-align:center;max-width:330px;line-height:1.5">
+<body style="margin:0;width:440px;height:280px;display:flex;flex-direction:column;
+ align-items:center;justify-content:center;gap:14px;background:#0c0c0e;
+ font-family:'Inter var',ui-sans-serif,system-ui;color:#ededef">
+<img src="http://127.0.0.1:8735/icons/icon-128.png" width="52" height="52"
+     style="border-radius:13px">
+<div style="font-size:26px;font-weight:600;letter-spacing:-.028em">Chhanni</div>
+<div style="font-size:12.5px;color:#8b8b93;text-align:center;max-width:320px;line-height:1.55">
 Catches keys, customer records and confidential material<br>before your prompt leaves the browser</div>
-<div style="font-size:11px;color:#f2a33c;font-weight:510;letter-spacing:.02em">99.88% precision · no network permission</div>
+<div style="font-size:10.5px;color:#5f5f67;font-weight:500;letter-spacing:.04em;
+ text-transform:uppercase">Runs on your device \u00b7 no network permission</div>
 </body></html>`);
-await tile.waitForTimeout(700);
-await tile.screenshot({ path: join(out, 'promo-tile-440x280.png') });
-console.log('  promo-tile-440x280.png');
+await tile.waitForTimeout(800);
+await tile.screenshot({ path: join(out, 'promo-tile-440x280.png'), scale: 'css' });
+console.log('  promo-tile-440x280.png  440x280');
 
 await browser.close();
 server.close();

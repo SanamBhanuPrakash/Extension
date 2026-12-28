@@ -1236,7 +1236,32 @@ await test('the panel can be moved with the keyboard alone', 'app-textarea.html'
   t.equal(await p.evaluate(() => document.querySelector('.chhanni-panel').dataset.corner),
     'tl', 'ArrowUp did not move the panel up');
 
+  // Every corner, fully inside the window, with no stored height.
+  //
+  // This is the regression guard for a bug the 4,000-case property test
+  // could not see. Positioning by `top` means knowing the height, and a
+  // content-sized panel does not have one yet — so the arithmetic used the
+  // minimum, and a bottom-anchored panel whose content came to 380px was
+  // placed as if it were 200 and hung 180px off the bottom. Only a real
+  // browser knows what the content measures, so only a browser can check it.
+  for (const key of ['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp']) {
+    await p.focus('.chhanni-panel .chhanni-grab');
+    await p.keyboard.press(key);
+    await p.waitForTimeout(350);
+    const fit = await p.evaluate(() => {
+      const b = document.querySelector('.chhanni-panel').getBoundingClientRect();
+      return { corner: document.querySelector('.chhanni-panel').dataset.corner,
+        top: b.top, left: b.left, right: b.right, bottom: b.bottom,
+        vw: innerWidth, vh: innerHeight };
+    });
+    t.ok(fit.top >= -1 && fit.left >= -1,
+      `in ${fit.corner} the panel starts off screen at ${fit.left},${fit.top}`);
+    t.ok(fit.right <= fit.vw + 1 && fit.bottom <= fit.vh + 1,
+      `in ${fit.corner} the panel runs past the window: ${fit.right}x${fit.bottom} in ${fit.vw}x${fit.vh}`);
+  }
+
   // Escape must still close it: the handle takes the arrows, not everything.
+  await p.focus('.chhanni-panel .chhanni-grab');
   await p.keyboard.press('Escape');
   await p.waitForTimeout(250);
   t.equal(await p.evaluate(() => document.querySelectorAll('.chhanni-panel').length), 0,

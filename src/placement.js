@@ -107,10 +107,21 @@ export function place(stored, view) {
 
   // The last clamp is the one that matters: whatever the stored record said,
   // the panel ends up inside the window.
+  //
+  // `insetX`/`insetY` are what the DOM actually uses, and they are the reason
+  // this returns both forms. Anchoring a content-sized panel by `top` means
+  // guessing its height — and the guess was MIN_H, so a bottom-anchored panel
+  // whose content came to 380px was positioned as if it were 200 and hung
+  // 180px off the bottom of the window. Anchoring it by `bottom` instead lets
+  // the browser size it and grow it upwards, which is the one thing CSS is
+  // better at than arithmetic. `left`/`top` stay for the cases that do know
+  // their size, and for tests.
   return {
     corner,
     w,
     h,
+    insetX,
+    insetY,
     left: clamp(left, 0, Math.max(0, view.width - w)),
     top: clamp(top, 0, Math.max(0, view.height - (h ?? MIN_H))),
   };

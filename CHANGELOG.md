@@ -55,7 +55,45 @@ that was not working — and the fix is that module state now lives at the top
 of the file, where it is initialised before anything that runs at boot can
 reach it.
 
-- 159 tests, 47 browser cases, 19 gate criteria, and 50 decision records.
+### Ready to upload, checked by a script rather than by a checklist
+
+`npm run submit` builds, regenerates the artwork and the privacy page, and
+then runs the store's own arithmetic: the exact pixel size of the tile and
+every screenshot, the description length, the version agreeing with itself,
+no remote code, no `eval`, no source maps, no broad host permission at
+install, a justification on file for each permission, and a package that is
+byte-identical across two builds and under the 10 MB limit. Thirty checks. It
+exits non-zero if any of them would be rejected and prints exactly what to
+paste when they are not. The release gate runs it too, so a listing cannot
+drift out of compliance between releases in silence.
+
+It found two things that would have been rejected on upload.
+
+**The promotional tile was 880×560.** The form says 440×280 and means it —
+the tile had been rendered at device scale 2 and never brought back down.
+Fixed with `scale: 'css'`, which keeps the render sharp and emits the file at
+CSS pixel size. The tile's art was also a leftover from the previous palette,
+amber accent and coloured washes included, which is the last place to ship an
+identity the product no longer uses.
+
+**Every screenshot showed the old interface**, and regenerating them exposed
+a real bug rather than a stale picture: the panel ran 84px off the bottom of
+an 800px frame. Positioning by `top` means knowing the height, and a
+content-sized panel does not have one yet — the arithmetic used the minimum,
+so a bottom-anchored panel whose content came to 380px was placed as if it
+were 200. It anchors by `bottom` now and lets the browser grow it upwards,
+which cannot overflow by construction. The 4,000-case property test could not
+see this, because only a real browser knows what the content measures; a
+browser case now walks all four corners and asserts the panel is inside the
+window, and it was confirmed to go red against the old arithmetic.
+
+`docs/privacy.html` is generated from `PRIVACY.md` on every build, because
+the store form wants a URL and a second hand-written copy of a privacy policy
+is a second thing to forget — which for a privacy policy is not a
+documentation problem but a statement that is no longer true. `check-docs.js`
+fails if the two drift.
+
+- 159 tests, 47 browser cases, 20 gate criteria, and 50 decision records.
 
 ### The one step left could not have worked
 

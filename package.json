@@ -33,7 +33,9 @@
     "test:providers": "node scripts/build.js && node test/provider/run.mjs",
     "gate": "node scripts/gate.js",
     "certify": "node scripts/build.js && node test/provider/run.mjs --profile ./.chhanni-profile --matrix docs/PROVIDERS.md",
-    "test:certify": "node scripts/build.js && node --test test/provider/signin.test.mjs"
+    "test:certify": "node scripts/build.js && node --test test/provider/signin.test.mjs",
+    "submit": "node scripts/build.js && node scripts/store-assets.mjs && node scripts/submit.js",
+    "privacy": "node scripts/privacy-page.js"
   },
   "keywords": [
     "dlp",

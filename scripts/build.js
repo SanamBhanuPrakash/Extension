@@ -50,6 +50,17 @@ for (const file of readdirSync(join(root, 'src'))) {
   modules++;
 }
 
+// ── 1a-ii. the privacy page the store listing links to ──────────────────
+//
+// The store form wants a URL. A second hand-written copy of the policy is a
+// second thing to forget, and for a privacy policy a stale copy is not a
+// documentation problem — it is a statement that is no longer true.
+{
+  const { page } = await import('./privacy-page.js');
+  const md = readFileSync(join(root, 'PRIVACY.md'), 'utf8');
+  writeFileSync(join(root, 'docs', 'privacy.html'), page(md, pkg.version));
+}
+
 // ── 1b. one source of truth for the version ──────────────────────────────
 //
 // package.json held 0.4.0 and extension/manifest.json held 0.1.0, because the

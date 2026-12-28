@@ -334,6 +334,26 @@ gate('PROVIDER', 'every provider is certified on both V1 send paths, dated', () 
       + `${laterOpen ? `; ${laterOpen} V1.x cell(s) still open, which V1 does not promise` : ''}` };
 });
 
+// ── STORE ──────────────────────────────────────────────────────────────────
+section('STORE');
+
+gate('STORE', 'every mechanical store requirement is met', () => {
+  /*
+   * The store's own arithmetic, run before the upload rather than after the
+   * rejection. Most rejections are not judgement calls — a tile that is 880px
+   * wide when the form says 440, a description one character over, a stale
+   * version, a screenshot at the wrong size — and the review queue is not a
+   * fast loop to learn that in.
+   */
+  const r = runs(process.execPath, ['scripts/submit.js', '--json'], { timeout: 600000 });
+  let parsed;
+  try { parsed = JSON.parse(r.stdout); } catch { return { ok: false, detail: 'submit.js produced no JSON' }; }
+  const bad = parsed.results.filter((x) => !x.ok);
+  return bad.length
+    ? { ok: false, detail: `${bad.length} would be rejected \u2014 first: ${bad[0].what}` }
+    : { ok: true, detail: `${parsed.results.length} checks, ready to upload` };
+});
+
 // ── VALIDATION ─────────────────────────────────────────────────────────────
 section('VALIDATION');
 

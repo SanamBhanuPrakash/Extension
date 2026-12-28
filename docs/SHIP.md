@@ -58,8 +58,20 @@ Then commit the matrix. `node scripts/gate.js --release` should exit `0`.
 ### Gate 2 — publish · ~1 hour, once
 
 ```console
-node scripts/package.js         # writes both zips
+npm run submit
 ```
+
+That builds, regenerates the store artwork and the privacy page, and then
+checks every mechanical requirement the upload form has: the exact pixel
+sizes of the tile and each screenshot, the description length, the version
+agreeing with itself, no remote code, no `eval`, no source maps, no broad
+host permission at install, a justification on file for each permission, and
+a package that is byte-identical across two builds and under the 10 MB limit.
+It exits non-zero if any of them would be rejected, and prints exactly what
+to paste when they are not.
+
+It is run by the release gate too, so a listing cannot drift out of
+compliance between releases without something going red.
 
 1. Chrome Web Store developer account — $5, one time, [here](https://chrome.google.com/webstore/devconsole).
 2. Publish `PRIVACY.md` at a stable URL. GitHub Pages on this repo is enough;

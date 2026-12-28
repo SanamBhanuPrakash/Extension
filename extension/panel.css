@@ -284,11 +284,7 @@
 /* The snap home. Short, and on a curve that decelerates hard, so it reads as
    the panel settling rather than sliding. */
 .chhanni-settling {
-  transition: left .22s cubic-bezier(.32, .72, 0, 1),
-              top .22s cubic-bezier(.32, .72, 0, 1),
-              width .22s cubic-bezier(.32, .72, 0, 1),
-              height .22s cubic-bezier(.32, .72, 0, 1),
-              box-shadow .2s ease;
+  transition: transform .24s cubic-bezier(.32, .72, 0, 1), box-shadow .2s ease;
 }
 @media (prefers-reduced-motion: reduce) {
   .chhanni-settling { transition: none; }

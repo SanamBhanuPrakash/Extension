@@ -90,6 +90,9 @@ claim nobody has evidence for.
 ### PROVIDER
 - every provider is certified on both V1 send paths, dated
 
+### STORE
+- every mechanical store requirement is met
+
 ### VALIDATION
 - detection measured against an independent corpus
 - alarm rate measured on third-party source
